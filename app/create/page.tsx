@@ -14,7 +14,7 @@ export default function CreatePage() {
   return (
     <SiteFrame>
       <section className="relative">
-        <div className="relative mx-auto max-w-xl px-5 py-6 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-xl px-5 py-10 sm:px-6 sm:py-16">
           <ReceiverGate>{s => <CreateForm spendKey={s.spendKey} />}</ReceiverGate>
         </div>
       </section>
@@ -92,18 +92,17 @@ function CreateForm({ spendKey }: { spendKey: Uint8Array }) {
   return (
     <Reveal>
       <header className="mb-5 space-y-3 sm:mb-7">
-        <h1 className="display on-sky" style={{ fontSize: 'clamp(1.9rem, 7vw, 3rem)' }}>
-          A private payment link
+        <h1 className="display" style={{ fontSize: 'clamp(2rem, 6vw, 2.75rem)' }}>
+          New payment link
         </h1>
-        <p className="on-sky-2 max-w-md text-[15px] leading-relaxed">
-          Anyone can pay it from any network SODAX routes, with whatever they hold. You get exactly the amount in
-          USDC, and it goes into your private Cloak balance.
+        <p className="max-w-md text-[15px] leading-relaxed text-ink-2">
+          Set the amount you want to receive. The link gets its own one-time address, so it never shows your wallet.
         </p>
       </header>
 
       <Reveal delay={120} className="board">
         <div className="relative z-10">
-          <Step n="1" label="Amount">
+          <Step label="Amount">
             <div className="field-shell">
               <div className="flex items-baseline gap-3">
                 <input
@@ -112,26 +111,26 @@ function CreateForm({ spendKey }: { spendKey: Uint8Array }) {
                   onChange={e => setAmount(e.target.value.replace(/[^0-9.]/g, ''))}
                   placeholder="25.00"
                   className="field-input tabular text-3xl text-ink sm:text-4xl"
-                  style={{ fontFamily: 'var(--font-ui)', fontWeight: 700, letterSpacing: '-0.02em' }}
+                  style={{ fontFamily: 'var(--font-display)', fontWeight: 700, letterSpacing: '-0.03em' }}
                 />
                 <span className="text-sm font-medium text-ink-mut">{USDC_SYMBOL}</span>
               </div>
             </div>
-            <p className="text-xs text-ink-mut">At least {MIN_LINK_USDC} USDC. Cloak&apos;s pool takes deposits from 1.</p>
+            <p className="text-xs text-ink-mut">You receive exactly this, from {MIN_LINK_USDC} up to {MAX_LINK_USDC.toLocaleString()} USDC.</p>
           </Step>
 
-          <Step n="2" label="Memo (optional)" last>
+          <Step label="What it’s for" hint="Optional" last>
             <div className="field-shell">
               <input
                 value={memo}
                 onChange={e => setMemo(e.target.value)}
                 maxLength={280}
-                placeholder="Design invoice"
+                placeholder="Logo design, final files"
                 className="field-input text-base"
               />
             </div>
             <p className="text-xs text-ink-mut">
-              Anyone with the link can read the memo, and it is stored with the link. Keep private details out of it.
+              Your payer sees this, and so does anyone they share the link with. Leave out names and anything private.
             </p>
           </Step>
         </div>
@@ -139,26 +138,26 @@ function CreateForm({ spendKey }: { spendKey: Uint8Array }) {
 
       {error && (
         <Reveal className="mt-4">
-          <p className="pane px-4 py-3 text-sm" style={{ borderColor: 'rgba(168,106,8,0.55)', color: 'var(--color-sun-deep)' }}>
-            <span className="relative z-10 block">{error}</span>
+          <p className="rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'rgba(194,65,47,0.4)', background: '#fdf3f1', color: 'var(--color-alarm-deep)' }}>
+            {error}
           </p>
         </Reveal>
       )}
 
       <div className="mt-7 flex items-center justify-between gap-4">
-        <Link href="/dashboard" className="on-sky-2 signage transition-opacity hover:opacity-75">
+        <Link href="/dashboard" className="text-[14px] font-medium text-ink-2 hover:text-ink">
           Your links
         </Link>
         <button onClick={handleCreate} disabled={submitting} className="btn-aqua">
           {submitting ? (
             <>
               <span className="inline-block h-3 w-3 rounded-full border-2 border-white/40 border-t-white spin-slow" />
-              Generating
+              Creating
             </>
           ) : (
             <>
-              Generate link
-              <ArrowRight size={15} strokeWidth={2.6} />
+              Create link
+              <ArrowRight size={15} strokeWidth={2.4} />
             </>
           )}
         </button>
@@ -168,71 +167,51 @@ function CreateForm({ spendKey }: { spendKey: Uint8Array }) {
 }
 
 function Step({
-  n, label, children, last = false,
-}: { n: string; label: string; children: React.ReactNode; last?: boolean }) {
+  label, hint, children, last = false,
+}: { label: string; hint?: string; children: React.ReactNode; last?: boolean }) {
   return (
-    <div
-      className="grid grid-cols-[1.75rem_1fr] gap-3 px-4 py-4 sm:grid-cols-[2.25rem_1fr] sm:gap-4 sm:px-5 sm:py-5"
-      style={{ borderBottom: last ? undefined : '1px solid rgba(8, 42, 92, 0.08)' }}
-    >
-      <div className="pt-0.5">
-        <span
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-aqua-deep"
-          style={{
-            background: 'linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(220,236,248,0.65) 100%)',
-            border: '1px solid rgba(255,255,255,0.8)',
-            boxShadow: 'inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 2px rgba(8,42,92,0.15), 0 2px 4px rgba(8,42,92,0.18)',
-            fontFamily: 'var(--font-ui)',
-          }}
-        >
-          {n}
-        </span>
+    <div className={`space-y-2.5 px-5 py-5 sm:px-6 ${last ? '' : 'border-b border-line-2'}`}>
+      <div className="flex items-baseline justify-between">
+        <span className="signage text-ink-mut">{label}</span>
+        {hint && <span className="text-xs text-ink-dim">{hint}</span>}
       </div>
-      <div className="space-y-2.5">
-        <div className="text-[13px] font-semibold text-ink" style={{ fontFamily: 'var(--font-ui)' }}>{label}</div>
-        {children}
-      </div>
+      {children}
     </div>
   );
 }
 
 function SuccessCard({ url, id, copied, onCopy, onAnother }: { url: string; id: string; copied: boolean; onCopy: () => void; onAnother: () => void }) {
   return (
-    <Reveal className="space-y-7">
+    <Reveal className="space-y-6">
       <header className="space-y-3">
-        <div className="on-sky flex items-center gap-2 text-sm font-medium">
-          <Lamp status="settled" />
-          Link is live
+        <div className="flex items-center gap-2 text-sm font-medium text-grass-deep">
+          <Lamp status="settled" /> Link created
         </div>
-        <h1 className="display on-sky" style={{ fontSize: 'clamp(2rem, 5vw, 3rem)' }}>
-          Share it anywhere.
+        <h1 className="display" style={{ fontSize: 'clamp(2rem, 6vw, 2.75rem)' }}>
+          Send it to your payer.
         </h1>
-        <p className="on-sky-2 max-w-md text-[15px] leading-relaxed">
-          Drop it into a DM, an invoice, a bio. Anyone can pay it from any network SODAX routes. It pays a one-time address, so your wallet stays out of it.
+        <p className="max-w-md text-[15px] leading-relaxed text-ink-2">
+          Paste it into a message or an invoice. When it&apos;s paid, the USDC waits at the link&apos;s one-time address
+          until you shield it from Your links.
         </p>
       </header>
 
-      <Reveal delay={140} className="board">
-        <div className="relative z-10 p-6">
-          <div className="break-all text-base text-ink" style={{ fontFamily: 'var(--font-mono)' }}>{url}</div>
+      <div className="board">
+        <div className="board-rail"><span className="rail-label">Your link</span></div>
+        <div className="p-6">
+          <div className="break-all rounded-lg bg-paper px-4 py-3 text-[14px] text-ink" style={{ fontFamily: 'var(--font-mono)' }}>{url}</div>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <button onClick={onCopy} className="btn-aqua">
               {copied ? (<><Check size={15} strokeWidth={2.8} /> Copied</>) : (<><Copy size={15} strokeWidth={2.4} /> Copy link</>)}
             </button>
-            <a
-              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('Pay me from any network')}&url=${encodeURIComponent(url)}`}
-              target="_blank" rel="noreferrer" className="btn-pearl"
-            >
-              Share on X
-            </a>
-            <Link href={`/p/${id}`} className="btn-pearl">Open as payer</Link>
+            <Link href={`/p/${id}`} className="btn-pearl">See what your payer sees</Link>
           </div>
         </div>
-      </Reveal>
+      </div>
 
-      <div className="flex flex-wrap gap-5">
-        <button onClick={onAnother} className="on-sky-2 signage inline-flex items-center gap-1.5 transition-opacity hover:opacity-75"><ArrowLeft size={13} strokeWidth={2.6} /> Create another</button>
-        <Link href="/dashboard" className="on-sky-2 signage inline-flex items-center gap-1.5 transition-opacity hover:opacity-75">Your links <ArrowRight size={13} strokeWidth={2.6} /></Link>
+      <div className="flex flex-wrap gap-6 text-[14px] font-medium">
+        <button onClick={onAnother} className="inline-flex items-center gap-1.5 text-ink-2 hover:text-ink"><ArrowLeft size={14} strokeWidth={2.4} /> Create another</button>
+        <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-ink-2 hover:text-ink">Your links <ArrowRight size={14} strokeWidth={2.4} /></Link>
       </div>
     </Reveal>
   );

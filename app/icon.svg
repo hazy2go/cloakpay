@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <pattern id="w" width="9" height="4.5" patternUnits="userSpaceOnUse">
+      <path d="M0 2.25 Q2.25 0 4.5 2.25 T9 2.25" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width=".7"/>
+    </pattern>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#2f3fbf"/>
+  <path d="M12 22 L32 36 L52 22" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="12" y="18" width="40" height="28" rx="4" fill="url(#w)" stroke="#fff" stroke-width="3.5"/>
+</svg>

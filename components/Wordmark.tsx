@@ -1,31 +1,27 @@
 import Link from 'next/link';
-import Image from 'next/image';
+
+/** The mark is an envelope printed with the security tint. */
+export function Mark({ size = 26 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
+      <defs>
+        <pattern id="cp-w" width="9" height="4.5" patternUnits="userSpaceOnUse">
+          <path d="M0 2.25 Q2.25 0 4.5 2.25 T9 2.25" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth=".7" />
+        </pattern>
+      </defs>
+      <rect width="64" height="64" rx="14" fill="#2f3fbf" />
+      <rect x="12" y="18" width="40" height="28" rx="4" fill="url(#cp-w)" stroke="#fff" strokeWidth="3.5" />
+      <path d="M12 22 L32 36 L52 22" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
-    <Link
-      href="/"
-      className={`inline-flex items-center gap-2.5 group ${className}`}
-    >
-      <Image
-        src="/icon-64.png"
-        alt="CloakPay"
-        width={28}
-        height={28}
-        priority
-        className="block h-6 w-6 rounded-[6px] shadow-[0_2px_6px_rgba(8,42,92,0.32)] sm:h-7 sm:w-7"
-      />
-      {/* White on the sky: the header sits on the darkened upper plate, where
-          ink-on-glass would be invisible. */}
-      <span
-        className="text-[17px] font-semibold leading-none tracking-tight sm:text-[20px]"
-        style={{
-          fontFamily: 'var(--font-ui)',
-          color: '#ffffff',
-          textShadow: '0 1px 2px rgba(3,26,56,0.55)',
-        }}
-      >
-        Cloak<span style={{ color: '#8fe3ff' }}>pay</span>
+    <Link href="/" className={`inline-flex items-center gap-2.5 ${className}`} aria-label="CloakPay home">
+      <Mark />
+      <span className="text-[18px] font-bold tracking-[-0.03em] text-ink" style={{ fontFamily: 'var(--font-display)' }}>
+        CloakPay
       </span>
     </Link>
   );

@@ -14,7 +14,7 @@ export default function DashboardPage() {
   return (
     <SiteFrame>
       <section className="relative">
-        <div className="relative mx-auto max-w-2xl px-5 py-6 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-2xl px-5 py-10 sm:px-6 sm:py-16">
           <ReceiverGate>{s => <Dashboard spendKey={s.spendKey} />}</ReceiverGate>
         </div>
       </section>
@@ -27,7 +27,7 @@ const LABEL: Record<ReceiverRow['state'] | 'shielding', string> = {
   paid: 'Paid',
   shielding: 'Shielding',
   private: 'Private',
-  unknown: 'Could not read',
+  unknown: 'Couldn’t check',
 };
 
 const LAMP: Record<ReceiverRow['state'] | 'shielding', BoardStatus> = {
@@ -92,22 +92,24 @@ function Dashboard({ spendKey }: { spendKey: Uint8Array }) {
   return (
     <div className="space-y-7">
       <header className="space-y-3">
-        <h1 className="display on-sky" style={{ fontSize: 'clamp(1.9rem, 7vw, 3rem)' }}>
+        <h1 className="display" style={{ fontSize: 'clamp(2rem, 6vw, 2.75rem)' }}>
           Your links
         </h1>
-        <p className="on-sky-2 max-w-lg text-[15px] leading-relaxed">
-          Each link pays its own one-time address. Paid money waits there, in the open, until you shield it into your
-          private balance. Shielding runs here on your device.
+        <p className="max-w-lg text-[15px] leading-relaxed text-ink-2">
+          Paid links hold their USDC at a one-time address until you shield it. Shielding moves it into your private
+          balance, and runs here in your browser.
         </p>
       </header>
 
       <div className="board">
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 p-6">
+        <div className="board-rail tint">
+          <span className="seal-tag"><ShieldCheck size={12} strokeWidth={2.4} /> Private balance</span>
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-4 p-6">
           <div>
-            <div className="signage text-ink-mut">Private balance</div>
             <div
               className="tabular mt-1 text-ink"
-              style={{ fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: '2.25rem', letterSpacing: '-0.02em' }}
+              style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '2.5rem', letterSpacing: '-0.04em' }}
             >
               {balance ? (balance.USDC ?? '0') : '—'}{' '}
               <span className="text-sm font-semibold text-ink-2">USDC</span>
@@ -115,26 +117,26 @@ function Dashboard({ spendKey }: { spendKey: Uint8Array }) {
             {balanceError && <div className="mt-1 text-xs text-sun-deep">{balanceError}</div>}
           </div>
           <div className="flex items-center gap-2 text-xs text-ink-mut">
-            <ShieldCheck size={14} /> Send or withdraw in the Cloak app: it opens this same account.
+            Send or withdraw in the <a href="https://cloak.ag" target="_blank" rel="noreferrer" className="font-medium text-ink-2 underline underline-offset-2">Cloak app</a>. It opens this same account.
           </div>
         </div>
       </div>
 
       <Board
-        rail={paidCount ? `${paidCount} paid, ready to shield` : 'Receiving addresses'}
+        rail={paidCount ? `${paidCount} ready to shield` : 'Links'}
         railStatus={paidCount ? 'live' : 'idle'}
         meta={
           <button onClick={() => void rescan()} disabled={scanning} className="signage flex items-center gap-1.5 text-ink-mut hover:text-ink">
             <RefreshCw size={11} strokeWidth={2.4} className={scanning ? 'spin-slow' : ''} />
-            {scanning ? 'Scanning' : 'Rescan'}
+            {scanning ? 'Checking' : 'Refresh'}
           </button>
         }
       >
-        {rows === null && <p className="board-foot">Reading your receiving addresses…</p>}
+        {rows === null && <p className="px-[18px] py-6 text-sm text-ink-mut">Checking your links on Solana…</p>}
         {rows !== null && visible.length === 0 && !scanning && (
-          <p className="board-foot">
-            No links yet. <Link href="/create" className="underline">Create one</Link>.
-          </p>
+          <div className="px-[18px] py-8 text-sm text-ink-2">
+            No links yet. <Link href="/create" className="font-medium text-aqua underline underline-offset-2">Create your first link</Link>.
+          </div>
         )}
         {visible.map(r => {
           const st = shielding === r.index ? 'shielding' : r.state;
@@ -148,17 +150,17 @@ function Dashboard({ spendKey }: { spendKey: Uint8Array }) {
                 </span>
                 <span className="mt-0.5 block text-[12px] text-ink-mut" style={{ fontFamily: 'var(--font-mono)' }}>
                   {r.address.slice(0, 6)}…{r.address.slice(-4)}
-                  {r.usdc > 0n ? ` · ${formatUnits(r.usdc, 6).replace(/\.?0+$/, '')} USDC here` : ''}
+                  {r.usdc > 0n ? ` · ${formatUnits(r.usdc, 6).replace(/\.?0+$/, '')} USDC waiting` : ''}
                 </span>
               </span>
               <span className="flex items-center gap-3">
                 {r.link && (
                   <Link href={`/p/${r.link.linkId}`} className="signage text-ink-mut hover:text-ink">
-                    Link <ArrowRight size={11} />
+                    Open <ArrowRight size={11} />
                   </Link>
                 )}
                 {r.state === 'paid' && shielding === null ? (
-                  <button onClick={() => void shield(r.index)} className="btn-aqua h-8 px-3 text-[13px]">
+                  <button onClick={() => void shield(r.index)} className="btn-aqua h-8 rounded-lg px-3 text-[13px]">
                     Shield
                   </button>
                 ) : (
@@ -169,7 +171,7 @@ function Dashboard({ spendKey }: { spendKey: Uint8Array }) {
           );
         })}
         {error && (
-          <p className="board-foot" style={{ color: 'var(--color-alarm-deep)' }}>
+          <p className="board-foot" style={{ color: 'var(--color-alarm-deep)', background: '#fdf3f1' }}>
             {error}
           </p>
         )}
@@ -177,16 +179,17 @@ function Dashboard({ spendKey }: { spendKey: Uint8Array }) {
 
       {log.length > 0 && (
         <div className="pane p-4">
-          <pre className="relative z-10 max-h-56 overflow-auto whitespace-pre-wrap text-[11px] text-ink-2" style={{ fontFamily: 'var(--font-mono)' }}>
+          <div className="signage mb-2 text-ink-mut">Shielding log</div>
+          <pre className="max-h-56 overflow-auto whitespace-pre-wrap text-[11px] text-ink-2" style={{ fontFamily: 'var(--font-mono)' }}>
             {log.join('\n')}
           </pre>
         </div>
       )}
 
-      <p className="on-sky-2 max-w-lg text-xs leading-relaxed">
-        What stays public: each payment&apos;s amount and the payer&apos;s source transaction, and that a one-time
-        address moved its USDC into Cloak&apos;s pool. What stays private: that the address is yours, and everything
-        after. Withdraw a different amount at a different time, or the two can be matched.
+      <p className="max-w-lg text-[13px] leading-relaxed text-ink-mut">
+        Public: each payment&apos;s amount, and that its one-time address deposited into Cloak. Private: that the
+        address is yours, and everything after. Withdraw a different amount at a different time so the two
+        can&apos;t be matched.
       </p>
     </div>
   );

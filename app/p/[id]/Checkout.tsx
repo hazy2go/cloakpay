@@ -36,12 +36,11 @@ import { USDC_DECIMALS, USDC_SYMBOL } from '@/lib/constants';
 export type CheckoutLink = { id: string; amount: string; receivingAddress: string };
 const DST_LABEL = 'Solana';
 import { IntentStatus } from '@/components/IntentStatus';
-import { PriceChart } from '@/components/PriceChart';
 import { fetchBalance, type BalanceResult } from '@/lib/balance';
 
 const QUOTE_TTL_MS = 30_000;
 
-export function Checkout({ link, markets }: { link: CheckoutLink; markets: string[] }) {
+export function Checkout({ link }: { link: CheckoutLink }) {
   // Wait until the wallet provider is mounted client-side — SDK hooks like
   // useEvmSwitchChain throw if their context isn't installed yet.
   const [mounted, setMounted] = useState(false);
@@ -54,10 +53,10 @@ export function Checkout({ link, markets }: { link: CheckoutLink; markets: strin
       </div>
     );
   }
-  return <CheckoutInner link={link} markets={markets} />;
+  return <CheckoutInner link={link} />;
 }
 
-function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[] }) {
+function CheckoutInner({ link }: { link: CheckoutLink }) {
   const [srcChainType, setSrcChainType] = useState<SodaxChainType>('EVM');
   const [srcChainKey, setSrcChainKey] = useState<SpokeChainKey>(ChainKeys.BASE_MAINNET as SpokeChainKey);
 
@@ -217,7 +216,7 @@ function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[
   if (pay?.srcTxHash) {
     return (
       <Reveal>
-        <SectionLabel n="4" label="Settlement" />
+        <SectionLabel n="4" label="Payment status" />
         <IntentStatus
           state={pay}
           error={error}
@@ -233,7 +232,7 @@ function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[
   return (
     <Reveal className="space-y-7">
       <div>
-        <SectionLabel n="1" label="Pay from" />
+        <SectionLabel n="1" label="Choose your wallet" />
         <div className="mt-3 flex flex-wrap gap-2">
           {CHAIN_FAMILIES.map(f => {
             const active = f.type === srcChainType;
@@ -241,21 +240,9 @@ function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[
               <button
                 key={f.type}
                 onClick={() => pickFamily(f.type)}
-                className="inline-flex h-9 items-center rounded-full px-4 text-[13px] font-medium transition-all"
-                style={
-                  active
-                    ? {
-                        color: 'var(--color-aqua-deep)',
-                        background: 'rgba(255,255,255,0.92)',
-                        border: '1px solid var(--color-aqua)',
-                        boxShadow: 'inset 0 1px 0 rgba(255,255,255,1), 0 4px 14px -4px rgba(24,168,212,0.5)',
-                      }
-                    : {
-                        color: 'var(--color-ink-2)',
-                        background: 'rgba(255,255,255,0.45)',
-                        border: '1px solid rgba(255,255,255,0.7)',
-                      }
-                }
+                className="seg"
+                data-active={active ? '' : undefined}
+                aria-pressed={active}
               >
                 {f.label}
               </button>
@@ -267,13 +254,13 @@ function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[
       {!account.address ? (
         <div className="space-y-3">
           <p className="text-sm leading-relaxed text-ink-2">
-            Connect your {srcChainType} wallet to continue. The receiver gets exactly{' '}
-            <span className="font-semibold text-ink">{link.amount} {USDC_SYMBOL}</span> on{' '}
-            <span className="font-semibold text-ink">{DST_LABEL}</span>. You need no Solana wallet and no SOL.
+            Connect the wallet you want to pay from. You can pay with any token it holds; the receiver gets
+            exactly <span className="font-semibold text-ink">{link.amount} {USDC_SYMBOL}</span>. You don&apos;t need a
+            Solana wallet or SOL.
           </p>
           <div className="flex flex-wrap gap-2">
             {connectors.length === 0 && (
-              <span className="text-xs text-ink-mut">No connectors available for {srcChainType}</span>
+              <span className="text-xs text-ink-mut">No {CHAIN_FAMILIES.find(f => f.type === srcChainType)?.label ?? srcChainType} wallet found in this browser. Install one, or pick another network above.</span>
             )}
             {connectors.map(c => (
               <button key={c.id} onClick={() => connect(c)} className="btn-pearl">
@@ -282,37 +269,19 @@ function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[
               </button>
             ))}
           </div>
-          <p className="text-xs text-ink-mut">
-            Self-custodial: you sign in your own wallet. CloakPay never holds funds.
-          </p>
-
-          {/* Before a wallet is connected there is no source token to chart,
-              but the invoice already names what is being asked for — so show
-              that market rather than an empty slot. Once connected this is
-              replaced by the market for the token actually being sent. */}
-          <div className="pt-1">
-            <div className="mb-2 flex items-baseline justify-between gap-3">
-              <span className="signage text-ink-mut">Requested — market</span>
-              <span className="text-[11px] text-ink-mut">SODAX price oracle</span>
-            </div>
-            <PriceChart tokenSymbol={USDC_SYMBOL} markets={markets} height={170} />
-          </div>
         </div>
       ) : (
         <>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-ink-mut">Connected</span>
+            <span className="signage text-ink-mut">Paying from</span>
             <span className="flex items-center gap-2 text-xs text-ink" style={{ fontFamily: 'var(--font-mono)' }}>
-              <span
-                className="inline-block h-2 w-2 rounded-full"
-                style={{ background: 'var(--color-grass)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.7), 0 0 6px rgba(45,122,58,0.45)' }}
-              />
+              <span className="lamp lamp-settled" />
               {shortAddr(account.address)}
             </span>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <PickField label="Source chain">
+            <PickField label="Network">
               <select
                 value={srcChainKey}
                 onChange={e => setSrcChainKey(e.target.value as SpokeChainKey)}
@@ -324,7 +293,7 @@ function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[
                 ))}
               </select>
             </PickField>
-            <PickField label="Source token">
+            <PickField label="Pay with">
               <select
                 disabled={loadingTokens || srcTokens.length === 0}
                 value={srcToken?.address ?? ''}
@@ -340,41 +309,19 @@ function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[
             </PickField>
           </div>
 
-          {/* The market for the token being sent. A payer choosing which of
-              their holdings to spend is making a price decision, and until now
-              the panel showed them a solver rate with nothing to judge it
-              against. Not numbered: it informs the choice above, it isn't a
-              step of its own. */}
-          {srcToken && (
-            <div>
-              <div className="mb-2 flex items-baseline justify-between gap-3">
-                <span className="signage text-ink-mut">Sending — market</span>
-                <span className="text-[11px] text-ink-mut">SODAX price oracle</span>
-              </div>
-              <PriceChart tokenSymbol={srcToken.symbol} markets={markets} />
-            </div>
-          )}
-
           <div>
             <div className="flex items-center justify-between">
-              <SectionLabel n="2" label="Solver quote" />
+              <SectionLabel n="2" label="Review" />
               {quoting && <span className="text-xs text-ink-mut">Fetching…</span>}
               {!quoting && quote && (
                 <span className="flex items-center gap-1.5 text-xs text-ink-mut">
-                  <span
-                    className="inline-block h-1.5 w-1.5 rounded-full"
-                    style={
-                      isStale
-                        ? { background: 'var(--color-sun)' }
-                        : { background: 'var(--color-grass)', boxShadow: '0 0 6px rgba(45,122,58,0.45)' }
-                    }
-                  />
-                  {isStale ? 'Stale' : 'Live'}
+                  <span className={`lamp ${isStale ? 'lamp-transit' : 'lamp-settled'}`} />
+                  {isStale ? 'Quote expired' : 'Live quote'}
                 </span>
               )}
             </div>
 
-            <div className="pane mt-3 p-5">
+            <div className="mt-3 rounded-xl border border-line bg-[#fafbfc] p-5">
               <div className="relative z-10">
                 {quoteError ? (
                   <div className="text-sm text-sun-deep">{quoteError}</div>
@@ -385,19 +332,19 @@ function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[
                       value={`~${trimDisplay(formatUnits(quote.inputAmount, srcToken.decimals))} ${srcToken.symbol}`}
                       accent
                     />
-                    <Row label="Receiver gets" value={`${link.amount} ${USDC_SYMBOL}`} />
+                    <Row label="They receive" value={`${link.amount} ${USDC_SYMBOL}`} />
                     <Row label="Route" value={`${chainLabel(srcChainKey)} → ${DST_LABEL}`} />
                     <Row label="Rate" value={`1 ${srcToken.symbol} ≈ ${quote.rate.toFixed(4)} ${USDC_SYMBOL}`} muted />
-                    <div className="mt-4 pt-3" style={{ borderTop: '1px solid rgba(8,42,92,0.08)' }}>
-                      <p className="text-xs text-ink-mut">
-                        Live quote from the SODAX API. Refreshes every 30 seconds with a 0.5% buffer, so the receiver never gets less.
+                    <div className="mt-4 border-t border-line-2 pt-3">
+                      <p className="text-xs leading-relaxed text-ink-mut">
+                        Quoted by the SODAX API and refreshed every 30 seconds. It includes a 0.5% buffer so the receiver never gets less than the full amount.
                       </p>
                     </div>
                   </>
                 ) : (
                   <div className="flex items-center gap-2 text-xs text-ink-mut">
-                    <span className="inline-block h-2 w-2 animate-pulse rounded-full" style={{ background: 'var(--color-aqua)' }} />
-                    Loading quote…
+                    <span className="lamp lamp-transit" />
+                    Getting a quote…
                   </div>
                 )}
               </div>
@@ -405,7 +352,7 @@ function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[
           </div>
 
           {pay && (
-            <Reveal className="pane p-4">
+            <Reveal className="rounded-xl border border-line p-4">
               <div className="relative z-10">
                 <PayStageStrip
                   state={pay}
@@ -417,10 +364,7 @@ function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[
 
           {shortBy !== null && srcToken && quote && balance?.status === 'ok' && (
             <Reveal>
-              <p
-                className="pane px-4 py-3 text-sm"
-                style={{ borderColor: 'rgba(168,106,8,0.55)' }}
-              >
+              <p className="rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'rgba(183,121,31,0.45)', background: '#fdf8ef' }}>
                 <span className="relative z-10 block text-ink-2">
                   This wallet holds{' '}
                   <strong className="text-ink">
@@ -430,10 +374,8 @@ function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[
                   <strong className="text-ink">
                     {trimDisplay(formatUnits(quote.inputAmount, srcToken.decimals))} {srcToken.symbol}
                   </strong>
-                  . A {link.amount} {USDC_SYMBOL} invoice costs a little more than its face
-                  value once routing and the slippage buffer are covered — add about{' '}
-                  {trimDisplay(formatUnits(shortBy, srcToken.decimals))} {srcToken.symbol}, or pay
-                  from a different chain or token.
+                  . Routing and the price buffer cost a little over face value. Add about{' '}
+                  {trimDisplay(formatUnits(shortBy, srcToken.decimals))} {srcToken.symbol}, or pay with a different token or network.
                 </span>
               </p>
             </Reveal>
@@ -441,17 +383,14 @@ function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[
 
           {error && (
             <Reveal>
-              <p
-                className="pane px-4 py-3 text-sm"
-                style={{ borderColor: 'rgba(168,60,52,0.55)', color: 'var(--color-alarm-deep)' }}
-              >
+              <p className="rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'rgba(194,65,47,0.4)', background: '#fdf3f1', color: 'var(--color-alarm-deep)' }}>
                 <span className="relative z-10 block">{error}</span>
               </p>
             </Reveal>
           )}
 
           <div>
-            <SectionLabel n="3" label="Confirm" />
+            <SectionLabel n="3" label="Pay" />
             <div className="mt-3">
               {showSwitchChain ? (
                 <button onClick={() => handleSwitchChain()} className="btn-aqua w-full">
@@ -470,17 +409,13 @@ function CheckoutInner({ link, markets }: { link: CheckoutLink; markets: string[
                     </>
                   ) : shortBy !== null && srcToken ? (
                     `Not enough ${srcToken.symbol}`
-                  ) : isStale ? 'Quote expired — refresh' : (
+                  ) : isStale ? 'Refreshing the quote…' : (
                     <>
                       Pay {link.amount} {USDC_SYMBOL}
-                      <span aria-hidden>→</span>
                     </>
                   )}
                 </button>
               )}
-              <p className="mt-3 text-xs text-ink-mut">
-                Self-custodial. You sign every transaction. No funds held by CloakPay.
-              </p>
             </div>
           </div>
         </>
@@ -493,10 +428,10 @@ function PayStageStrip({
   state, needsApproval,
 }: { state: PayState; needsApproval: boolean }) {
   const all: { key: PayPhase; label: string }[] = [
-    { key: 'allowance', label: 'Checking allowance' },
-    { key: 'approving', label: 'Approving token' },
-    { key: 'building', label: 'Building payment' },
-    { key: 'signing', label: 'Signing in wallet' },
+    { key: 'allowance', label: 'Check allowance' },
+    { key: 'approving', label: 'Approve spending' },
+    { key: 'building', label: 'Prepare payment' },
+    { key: 'signing', label: 'Sign in wallet' },
   ];
   const labels = needsApproval ? all : all.filter(l => l.key === 'building' || l.key === 'signing');
   const idx = labels.findIndex(l => l.key === state.phase);
@@ -506,16 +441,7 @@ function PayStageStrip({
       <div className="flex flex-wrap items-center gap-3">
         {labels.map((l, i) => (
           <div key={l.key} className="flex items-center gap-2">
-            <span
-              className="inline-block h-2.5 w-2.5 rounded-full"
-              style={
-                i < idx
-                  ? { background: 'var(--color-grass)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.7), 0 0 6px rgba(45,122,58,0.5)' }
-                  : i === idx
-                    ? { background: 'var(--color-aqua)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.7), 0 0 8px rgba(24,168,212,0.65)' }
-                    : { background: 'rgba(130,152,184,0.4)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.6)' }
-              }
-            />
+            <span className={`lamp ${i < idx ? 'lamp-settled' : i === idx ? 'lamp-live' : 'lamp-idle'}`} />
             <span className={`text-xs font-medium ${i <= idx ? 'text-ink' : 'text-ink-mut'}`}>{l.label}</span>
           </div>
         ))}
@@ -532,13 +458,13 @@ function PayStageStrip({
 function stageLabel(phase: PayPhase): string {
   switch (phase) {
     case 'allowance': return 'Checking allowance…';
-    case 'approving': return 'Approve token in wallet…';
-    case 'building': return 'Building payment…';
+    case 'approving': return 'Approve spending in your wallet…';
+    case 'building': return 'Preparing payment…';
     case 'signing': return 'Sign in your wallet…';
-    case 'submitting': return 'Handing to SODAX…';
-    case 'relaying': return 'Relaying to hub…';
-    case 'filling': return 'Waiting for the fill…';
-    case 'settled': return 'Settled';
+    case 'submitting': return 'Sending to SODAX…';
+    case 'relaying': return 'Confirming…';
+    case 'filling': return 'Delivering USDC…';
+    case 'settled': return 'Paid';
     default: return 'Working…';
   }
 }
@@ -546,18 +472,8 @@ function stageLabel(phase: PayPhase): string {
 function SectionLabel({ n, label }: { n: string; label: string }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span
-        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-aqua-deep"
-        style={{
-          background: 'linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(220,236,248,0.65) 100%)',
-          border: '1px solid rgba(255,255,255,0.85)',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,1), 0 2px 4px rgba(8,42,92,0.18)',
-          fontFamily: 'var(--font-ui)',
-        }}
-      >
-        {Number(n)}
-      </span>
-      <span className="text-sm font-semibold text-ink">{label}</span>
+      <span className="step-no">{Number(n)}</span>
+      <span className="text-[15px] font-semibold text-ink">{label}</span>
     </div>
   );
 }
@@ -565,7 +481,7 @@ function SectionLabel({ n, label }: { n: string; label: string }) {
 function PickField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="field-shell">
-      <div className="mb-2 text-xs font-semibold text-ink-mut">{label}</div>
+      <div className="signage mb-1.5 text-ink-mut">{label}</div>
       {children}
     </div>
   );
@@ -579,7 +495,7 @@ function Row({ label, value, accent = false, muted = false }: { label: string; v
         className={`tabular text-right ${accent ? 'text-2xl text-ink' : muted ? 'text-xs text-ink-mut' : 'text-sm text-ink'}`}
         style={
           accent
-            ? { fontFamily: 'var(--font-ui)', fontWeight: 700, letterSpacing: '-0.01em', textShadow: '0 1px 0 rgba(255,255,255,0.6)' }
+            ? { fontFamily: 'var(--font-display)', fontWeight: 700, letterSpacing: '-0.02em' }
             : muted
               ? { fontFamily: 'var(--font-mono)' }
               : { fontFamily: 'var(--font-ui)' }

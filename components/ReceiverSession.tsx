@@ -64,15 +64,16 @@ export function ReceiverGate({ children }: { children: (s: NonNullable<Session>)
 
   return (
     <div className="board">
-      <div className="relative z-10 space-y-4 p-6 sm:p-8">
-        <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <Lock size={14} strokeWidth={2.6} /> Open your private balance
-        </div>
+      <div className="board-rail tint">
+        <span className="seal-tag"><Lock size={11} strokeWidth={2.6} /> Private account</span>
+      </div>
+      <div className="space-y-4 p-6 sm:p-8">
+        <h1 className="display" style={{ fontSize: '1.6rem' }}>Open your private balance</h1>
         {!account.address ? (
           <>
             <p className="text-sm leading-relaxed text-ink-2">
-              Connect the Solana wallet you use with Cloak. It is only used to sign one message.
-              Its address never appears in a link or on our server.
+              Connect the Solana wallet you use with Cloak. You&apos;ll sign one message to unlock your private
+              account. Your wallet address never appears in a link or reaches our server.
             </p>
             <div className="flex flex-wrap gap-2">
               {connectors.length === 0 && (
@@ -89,12 +90,12 @@ export function ReceiverGate({ children }: { children: (s: NonNullable<Session>)
         ) : (
           <>
             <p className="text-sm leading-relaxed text-ink-2">
-              Sign Cloak&apos;s account message. It opens the same private account the Cloak app opens for this
-              wallet. It is not a transaction and moves no funds. The first time on this device your wallet asks
-              twice, to check it signs the same way every time.
+              Sign Cloak&apos;s account message to unlock the same private account the Cloak app uses. It isn&apos;t a
+              transaction and costs nothing. The first time on this device your wallet asks twice, to confirm it signs
+              the same way each time.
             </p>
             <button onClick={open} disabled={busy} className="btn-aqua">
-              {busy ? 'Waiting for your wallet…' : 'Sign and open'}
+              {busy ? 'Waiting for your wallet…' : 'Sign message'}
             </button>
           </>
         )}
