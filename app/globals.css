@@ -1,0 +1,797 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DEPARTURES, AERO-GLAZED
+   A cross-chain payment is an itinerary: origin, transfer at the hub,
+   destination, and a wait you cannot shorten. So the product is a transit
+   information system, glazed in the material language of 2007.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* The sky, sampled from the hero plate so DOM and photograph agree. */
+  --color-zenith:   #0a4c8f;
+  --color-cobalt:   #1273c4;
+  --color-azure:    #3ba4e0;
+  --color-shallow:  #7fd4ee;
+  --color-lagoon:   #2ec8e6;
+  --color-horizon:  #ffe9b8;
+
+  /* Ink. Never gray on glass — always tinted from the sky. */
+  --color-ink:     #06264f;
+  --color-ink-2:   #1a4478;
+  /* Measured against the palest pane, not guessed. The previous #4a6b98 scored
+     2.8–4.3:1 wherever it landed and was non-deterministic besides: the panes
+     are translucent, so the same label passed over bright cloud and failed over
+     open water. Secondary text has to clear 4.5:1 against the worst backdrop it
+     can ever get, not the best. */
+  --color-ink-mut: #2f5480;
+  --color-ink-dim: #4a6b98;
+
+  /* Signals. Board states borrow from real departure boards. */
+  --color-aqua:       #0d93c4;
+  --color-aqua-deep:  #075c80;
+  --color-leaf:       #4fb83a;
+  --color-leaf-deep:  #216d2b;
+  --color-grass:      #4fb83a;
+  --color-grass-deep: #216d2b;
+  --color-sun:        #ffc531;
+  --color-sun-deep:   #a86a08;
+  --color-alarm:      #d94a3d;
+  --color-alarm-deep: #8b1f1f;
+
+  --font-ui:   "Selawik", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+}
+
+/* ── Selawik. Microsoft's metric-compatible Segoe UI substitute (SIL OFL) —
+      the actual typeface of the Aero era, not an approximation of it. ───── */
+@font-face {
+  font-family: "Selawik"; font-style: normal; font-weight: 300;
+  font-display: swap; src: url("/fonts/Selawik-Light.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Selawik"; font-style: normal; font-weight: 350;
+  font-display: swap; src: url("/fonts/Selawik-Semilight.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Selawik"; font-style: normal; font-weight: 400;
+  font-display: swap; src: url("/fonts/Selawik-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Selawik"; font-style: normal; font-weight: 600;
+  font-display: swap; src: url("/fonts/Selawik-Semibold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Selawik"; font-style: normal; font-weight: 700;
+  font-display: swap; src: url("/fonts/Selawik-Bold.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light;
+
+  /* Glazing. Every panel is a pane: tint, top specular, bottom shade.
+     Opacity is deliberately high — glass this thin looked elegant over an
+     empty sky and failed the moment drifting sprites moved behind the text.
+     Ink on glass has to hold 4.5:1 against whatever passes underneath. */
+  --pane:        rgba(247, 252, 255, 0.90);
+  --pane-strong: rgba(252, 254, 255, 0.96);
+
+  /* One shadow system. Offset + blur, never a zero-offset halo. */
+  --lift-1: 0 1px 2px rgba(6,38,79,0.16), 0 2px 6px -2px rgba(6,38,79,0.20);
+  --lift-2: 0 2px 4px rgba(6,38,79,0.14), 0 10px 24px -8px rgba(6,38,79,0.34);
+  --lift-3: 0 4px 8px rgba(6,38,79,0.16), 0 26px 60px -18px rgba(6,38,79,0.46);
+
+  --rail-h: 44px;
+  --ease-aero: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  font-family: var(--font-ui);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  background-color: var(--color-cobalt);
+}
+
+::selection { background: var(--color-lagoon); color: #04203f; }
+
+:focus-visible {
+  /* Two-tone, because a single ring cannot serve both grounds: white vanished
+     on the near-white glass that every field and pill sits on, and aqua alone
+     would vanish on the sky. */
+  outline: 2px solid var(--color-aqua);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.92);
+  border-radius: 5px;
+}
+
+/* ═══ THE SKY ═══════════════════════════════════════════════════════════════
+   Self-hosted plate, fixed behind everything. The deep cobalt band across the
+   top is load-bearing: it is the only region where display text reaches
+   contrast without a scrim muting the photograph.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sky-plate {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  /* Generated at 3840x2160 and served by density, so the plate stays sharp on
+     a 4K panel instead of upscaling a 2400px frame into visible mush. */
+  background-image: image-set(
+    url("/img/sky-1400.webp") 1x,
+    url("/img/sky-2400.webp") 1.5x,
+    url("/img/sky-3840.webp") 2x
+  );
+  background-size: cover;
+  background-position: center 38%;
+  background-repeat: no-repeat;
+}
+
+/* Deepens the upper sky so display type clears 4.5:1 without flattening the
+   photograph — strongest exactly where the headline sits. */
+.sky-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg,
+      rgba(4, 32, 70, 0.78) 0%,
+      rgba(5, 38, 82, 0.70) 20%,
+      rgba(6, 48, 98, 0.52) 34%,
+      rgba(10, 70, 130, 0.18) 50%,
+      rgba(255, 233, 184, 0.00) 70%);
+}
+
+@media (max-width: 640px) {
+  .sky-plate { background-position: center 30%; }
+  .sky-plate::after {
+    background: linear-gradient(180deg,
+      rgba(4, 32, 70, 0.84) 0%,
+      rgba(6, 44, 92, 0.60) 34%,
+      rgba(10, 70, 130, 0.20) 60%,
+      rgba(255, 233, 184, 0.00) 78%);
+  }
+}
+
+/* Localised veil behind the hero copy. The global scrim cannot win against the
+   photograph's near-white cloud band, and deepening it far enough to try would
+   flatten the whole plate. This darkens only the column the text occupies and
+   feathers out well before the board, so the sky stays vivid where it is doing
+   the work. */
+.hero-veil {
+  position: absolute;
+  inset: -8% auto -12% 0;
+  width: 72%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 62% at 34% 42%,
+      rgba(3, 26, 58, 0.68) 0%,
+      rgba(3, 26, 58, 0.46) 42%,
+      rgba(3, 26, 58, 0.16) 70%,
+      rgba(3, 26, 58, 0.00) 100%);
+  filter: blur(2px);
+}
+
+@media (max-width: 1023px) {
+  /* Insets stay non-negative horizontally: a bleed to either side widens the
+     document and creates a real horizontal scroll on a phone. */
+  .hero-veil {
+    inset: -10% 0 -6% 0;
+    width: auto;
+    background:
+      linear-gradient(180deg,
+        rgba(3, 26, 58, 0.62) 0%,
+        rgba(3, 26, 58, 0.52) 55%,
+        rgba(3, 26, 58, 0.00) 100%);
+  }
+}
+
+/* No clipping here. `overflow-x: clip` with a visible y-axis makes the y-axis
+   compute to `auto`, which quietly turns this section into a scroll container —
+   scroll-triggered reveals inside it then bind to the wrong scroller and never
+   fire. The veil is kept inside the container instead, so nothing needs clipping. */
+
+/* ═══ GLAZING ═══════════════════════════════════════════════════════════════
+   The pinned world is wet glass, so blur here is the material itself rather
+   than decoration. Every pane carries a lit top edge and a shaded underside;
+   that pairing is what reads as thickness instead of a flat rectangle.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pane {
+  position: relative;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg,
+      rgba(255,255,255,0.78) 0%,
+      rgba(255,255,255,0.30) 18%,
+      rgba(232,246,255,0.26) 60%,
+      rgba(210,238,255,0.40) 100%),
+    var(--pane);
+  border: 1px solid rgba(255,255,255,0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.98),
+    inset 0 -1px 0 rgba(6,38,79,0.10),
+    var(--lift-2);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.pane-strong {
+  background:
+    linear-gradient(180deg,
+      rgba(255,255,255,0.92) 0%,
+      rgba(255,255,255,0.56) 16%,
+      rgba(240,250,255,0.50) 58%,
+      rgba(222,243,255,0.62) 100%),
+    var(--pane-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,1),
+    inset 0 -1px 0 rgba(6,38,79,0.12),
+    var(--lift-3);
+}
+
+/* The specular sweep: a hard highlight riding the top third, exactly as a
+   curved glass surface catches a light source. */
+/* No bottom radius: on a wide, short pane a curved terminator reads as a
+   scratch across the content rather than as a highlight on glass. The fade
+   has to end in nothing. */
+.pane-gloss::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px auto 1px;
+  height: 46%;
+  border-radius: 13px 13px 0 0;
+  background: linear-gradient(180deg,
+    rgba(255,255,255,0.62) 0%,
+    rgba(255,255,255,0.22) 46%,
+    rgba(255,255,255,0.06) 78%,
+    rgba(255,255,255,0.00) 100%);
+  pointer-events: none;
+}
+
+/* ═══ THE BOARD ═════════════════════════════════════════════════════════════
+   The signature structure. A glazed departures board: header rail, ruled
+   rows, a status lamp per row. Used on the landing page with registry data
+   and again at checkout with the live payment — the thing you watched is the
+   thing that pays you.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.board {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg,
+      rgba(255,255,255,0.86) 0%,
+      rgba(248,253,255,0.62) 12%,
+      rgba(236,248,255,0.56) 100%);
+  border: 1px solid rgba(255,255,255,0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,1),
+    inset 0 0 0 1px rgba(255,255,255,0.30),
+    var(--lift-3);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+}
+
+/* Brushed-aluminium header rail, the way a real board caps its frame. */
+.board-rail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 2px;
+  gap: 12px;
+  min-height: var(--rail-h);
+  padding: 8px 16px;
+  background:
+    linear-gradient(180deg,
+      rgba(255,255,255,0.95) 0%,
+      rgba(226,242,252,0.80) 46%,
+      rgba(198,226,245,0.72) 52%,
+      rgba(232,246,255,0.86) 100%);
+  border-bottom: 1px solid rgba(6,38,79,0.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 1px 0 rgba(255,255,255,0.65);
+}
+
+.rail-label {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-aqua-deep);
+}
+
+/* Footer bar. Real boards caption themselves on the frame, and it gives
+   small print its own ground instead of stranding it on the photograph. */
+.board-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(180deg, rgba(226,242,252,0.80) 0%, rgba(244,251,255,0.92) 100%);
+  border-top: 1px solid rgba(6,38,79,0.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95);
+}
+
+.board-foot {
+  padding: 10px 16px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-ink-2);
+  background: linear-gradient(180deg, rgba(226,242,252,0.72) 0%, rgba(244,251,255,0.86) 100%);
+  border-top: 1px solid rgba(6,38,79,0.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+.board-row {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(6,38,79,0.08);
+  transition: background 220ms var(--ease-aero);
+}
+.board-row:last-child { border-bottom: 0; }
+.board-row:nth-child(even) { background: rgba(255,255,255,0.22); }
+.board-row:hover { background: rgba(255,255,255,0.52); }
+
+/* A row that opens. The chevron is the only affordance a departures board can
+   honestly carry — no button chrome, since the row itself is the control. */
+.row-chevron {
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--color-aqua-deep);
+  border-bottom: 2px solid var(--color-aqua-deep);
+  border-radius: 1px;
+  opacity: 0.55;
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 260ms var(--ease-aero), opacity 200ms var(--ease-aero);
+}
+.board-row:hover .row-chevron { opacity: 0.9; }
+.row-chevron[data-open] {
+  opacity: 1;
+  transform: rotate(225deg) translate(-2px, -2px);
+}
+
+/* The drawer. Recessed into the board — a compartment that opened inside the
+   frame, not a card that landed on top of it. */
+.board-expand {
+  padding: 12px 16px 14px;
+  background: linear-gradient(180deg, rgba(214,236,250,0.62) 0%, rgba(240,250,255,0.5) 100%);
+  border-bottom: 1px solid rgba(6,38,79,0.10);
+  box-shadow: inset 0 3px 7px -3px rgba(6,38,79,0.30);
+  animation: drawer-open 300ms var(--ease-aero) both;
+}
+
+@keyframes drawer-open {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 106px;
+  overflow-y: auto;
+}
+
+.tok-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-ink-2);
+  background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(232,246,255,0.7) 100%);
+  border: 1px solid rgba(255,255,255,0.85);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 1px 2px rgba(8,42,92,0.16);
+  transition: transform 140ms var(--ease-aero), box-shadow 140ms var(--ease-aero), color 140ms var(--ease-aero);
+}
+.tok-chip:hover:not(:disabled) { transform: translateY(-1px); color: var(--color-ink); }
+.tok-chip[data-active] {
+  color: #ffffff;
+  background: linear-gradient(180deg, var(--color-azure) 0%, var(--color-aqua-deep) 100%);
+  border-color: rgba(255,255,255,0.7);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 2px 7px -1px rgba(8,92,128,0.55);
+}
+
+/* Unpriced tokens stay on the board, dimmed and inert. Removing them would
+   make the list disagree with the token count on the row above it. */
+.tok-chip:disabled {
+  color: var(--color-ink-dim);
+  background: rgba(255,255,255,0.34);
+  border-color: rgba(255,255,255,0.5);
+  box-shadow: none;
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.tok-proxy { font-size: 10px; opacity: 0.75; }
+
+/* Status lamps. Real depth: inset highlight, colored bleed, cast shadow. */
+.lamp {
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  flex: none;
+  background: radial-gradient(circle at 34% 28%,
+    rgba(255,255,255,0.96) 0%, var(--lamp-tint) 46%, var(--lamp-deep) 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,0.85),
+    0 0 8px var(--lamp-glow),
+    0 1px 2px rgba(6,38,79,0.34);
+}
+.lamp-live    { --lamp-tint: #5fd4ff; --lamp-deep: #0a6d94; --lamp-glow: rgba(13,147,196,0.60); }
+.lamp-transit { --lamp-tint: #ffd970; --lamp-deep: #a86a08; --lamp-glow: rgba(255,197,49,0.62); }
+.lamp-settled { --lamp-tint: #86e26b; --lamp-deep: #216d2b; --lamp-glow: rgba(79,184,58,0.58); }
+.lamp-failed  { --lamp-tint: #ff8a7d; --lamp-deep: #8b1f1f; --lamp-glow: rgba(217,74,61,0.55); }
+.lamp-idle    { --lamp-tint: #cfe0ef; --lamp-deep: #7d97ba; --lamp-glow: rgba(125,151,186,0.30); }
+
+/* ═══ CONTROLS ══════════════════════════════════════════════════════════════
+   Aero gel. A real 2007 button is a lozenge of colored glass: saturated body,
+   bright specular cap on the upper half, dark rim, cast shadow beneath.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.btn-gel, .btn-aqua {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 23px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.005em;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(4,44,74,0.55);
+  cursor: pointer;
+  overflow: hidden;
+  text-decoration: none;
+  background:
+    linear-gradient(180deg, #4fc4ec 0%, #1b9fd0 48%, #0b7fae 52%, #0a6d99 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.85),
+    inset 0 -2px 4px rgba(4,44,74,0.34),
+    0 1px 2px rgba(6,38,79,0.28),
+    0 8px 20px -6px rgba(11,127,174,0.62);
+  transition: transform 160ms var(--ease-aero), box-shadow 160ms var(--ease-aero), filter 160ms var(--ease-aero);
+}
+
+/* The gel cap — the highlight that makes it a lozenge, not a flat pill. */
+.btn-gel::before, .btn-aqua::before {
+  content: "";
+  position: absolute;
+  inset: 2px 3px auto 3px;
+  height: 44%;
+  border-radius: 21px 21px 50% 50% / 21px 21px 12px 12px;
+  background: linear-gradient(180deg,
+    rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.16) 100%);
+  pointer-events: none;
+}
+
+.btn-gel:hover, .btn-aqua:hover { transform: translateY(-1px); filter: saturate(1.12) brightness(1.04); }
+.btn-gel:active, .btn-aqua:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 6px rgba(4,44,74,0.46), 0 1px 2px rgba(6,38,79,0.24);
+}
+.btn-gel:disabled, .btn-aqua:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.55) brightness(1.06);
+  opacity: 0.65;
+  transform: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 1px 2px rgba(6,38,79,0.18);
+}
+
+/* Pearl — the same lozenge in clear glass, for secondary actions. */
+.btn-pearl {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 23px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--color-aqua-deep);
+  cursor: pointer;
+  overflow: hidden;
+  text-decoration: none;
+  background: linear-gradient(180deg,
+    rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.62) 48%,
+    rgba(224,242,253,0.62) 52%, rgba(240,250,255,0.86) 100%);
+  border: 1px solid rgba(255,255,255,0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,1),
+    inset 0 -2px 3px rgba(6,38,79,0.10),
+    0 1px 2px rgba(6,38,79,0.18),
+    0 6px 16px -6px rgba(6,38,79,0.34);
+  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  transition: transform 160ms var(--ease-aero), filter 160ms var(--ease-aero);
+}
+.btn-pearl:hover { transform: translateY(-1px); filter: brightness(1.04); }
+.btn-pearl:active { transform: translateY(1px); }
+
+/* ═══ FIELDS ════════════════════════════════════════════════════════════════
+   Inset glass: the well is carved into the pane rather than raised off it.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.field-shell {
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, rgba(232,245,255,0.70) 0%, rgba(255,255,255,0.52) 100%);
+  border: 1px solid rgba(255,255,255,0.80);
+  box-shadow: inset 0 2px 5px rgba(6,38,79,0.16), inset 0 -1px 0 rgba(255,255,255,0.92);
+}
+
+.field-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  color: var(--color-ink);
+  background: rgba(255,255,255,0.90);
+  border: 1px solid rgba(6,38,79,0.16);
+  box-shadow: inset 0 2px 4px rgba(6,38,79,0.14);
+  transition: box-shadow 160ms var(--ease-aero), border-color 160ms var(--ease-aero);
+}
+.field-input::placeholder { color: var(--color-ink-mut); }
+select.field-input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23075c80' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: var(--color-aqua);
+  box-shadow: inset 0 2px 4px rgba(6,38,79,0.10), 0 0 0 3px rgba(13,147,196,0.30);
+}
+
+/* ═══ THE CHART ═════════════════════════════════════════════════════════════
+   A price panel, built from the board's own parts: a rail-lit head, hairline
+   ruling, and the same signage register on the range switch. Deliberately not
+   styled like a trading terminal — this is one more panel of the departures
+   board, and it has to sit inside the frame without announcing a library.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.chart-shell {
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(236,248,255,0.52) 100%);
+  border: 1px solid rgba(255,255,255,0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,1),
+    inset 0 -1px 0 rgba(6,38,79,0.10),
+    var(--lift-1);
+}
+
+.chart-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(226,242,252,0.74) 100%);
+  border-bottom: 1px solid rgba(6,38,79,0.12);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,1);
+}
+
+.chart-symbol {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.chart-price {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.1;
+  color: var(--color-ink);
+  text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+}
+
+/* The range switch reads as a row of physical keys on the frame, so the one
+   that is down is down — pressed in, not merely tinted. */
+.chart-ranges {
+  display: flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(214,234,248,0.75) 0%, rgba(240,250,255,0.6) 100%);
+  border: 1px solid rgba(255,255,255,0.8);
+  box-shadow: inset 0 1px 3px rgba(6,38,79,0.16);
+}
+
+.chart-range {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-mut);
+  transition: color 160ms var(--ease-aero), background 160ms var(--ease-aero);
+}
+.chart-range:hover { color: var(--color-ink); }
+.chart-range[data-active] {
+  color: var(--color-aqua-deep);
+  background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(228,244,254,0.9) 100%);
+  border: 1px solid rgba(255,255,255,0.95);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 1px 3px rgba(8,42,92,0.22);
+}
+
+.chart-plot {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(226,244,255,0.30) 100%);
+}
+
+.chart-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--color-ink-mut);
+}
+
+/* OHLC readout, docked to the plot's foot so a hover never covers candles. */
+.chart-readout {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--color-ink-2);
+  background: rgba(255,255,255,0.93);
+  border: 1px solid rgba(255,255,255,0.9);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,1), var(--lift-1);
+  pointer-events: none;
+}
+
+/* ═══ TYPE ══════════════════════════════════════════════════════════════════ */
+
+.display {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+/* Display type sits on the darkened upper sky: light-on-dark, with a shadow
+   for the photograph's brighter passages. */
+.display-sky {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(3,26,56,0.50), 0 2px 24px rgba(3,26,56,0.42);
+}
+
+.lede {
+  font-family: var(--font-ui);
+  font-weight: 350;
+  font-size: clamp(1.0625rem, 2.2vw, 1.25rem);
+  line-height: 1.5;
+  max-width: 34rem;
+  color: rgba(255,255,255,0.95);
+  text-shadow: 0 1px 2px rgba(3,26,56,0.46);
+}
+
+/* Anything that sits directly on the sky plate rather than on glass. Ink
+   colours are tuned for pale panes and vanish against the darkened upper sky,
+   which caught the wordmark, the checkout's header labels, and this page's
+   heading in turn. Reach for this instead of fixing each one by hand. */
+.on-sky {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(3,26,56,0.55), 0 2px 20px rgba(3,26,56,0.35);
+}
+.on-sky-2 {
+  color: rgba(255,255,255,0.90);
+  text-shadow: 0 1px 2px rgba(3,26,56,0.55);
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Signage lettering: the wayfinding register, for rails and column heads. */
+.signage {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mark-aqua  { color: var(--color-aqua-deep); }
+.mark-grass { color: var(--color-grass-deep); }
+.mark-sun   { color: var(--color-sun-deep); }
+
+/* ═══ MOTION ════════════════════════════════════════════════════════════════
+   anime.js authors the orchestrated moments. CSS holds only what must run
+   without JS, and content is visible by default so nothing depends on a
+   script to appear.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Scoped, not blanket. A global animation kill also froze the loading spinners,
+   leaving a reduced-motion user watching a motionless spinner through a wallet
+   signature and a settlement wait — the one moment they most need feedback.
+   Decorative motion stops; progress indicators keep turning. */
+@media (prefers-reduced-motion: reduce) {
+  .sheen::after,
+  .lamp-live,
+  .lamp-transit,
+  .ambient-sprite {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sheen::after { opacity: 0; }
+}
+
+.spin-slow { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* A wet highlight travelling across the glass, the way light crosses a curved
+   surface as you move past it. Slow and low-contrast on purpose: this is the
+   room's light moving, not an attention-seeking shimmer. */
+.sheen { position: relative; overflow: hidden; }
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(255,255,255,0) 42%,
+    rgba(255,255,255,0.44) 50%,
+    rgba(255,255,255,0) 58%
+  );
+  transform: translateX(-60%);
+  animation: sheen-sweep 7.5s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+@keyframes sheen-sweep {
+  0%, 62% { transform: translateX(-60%); }
+  100%    { transform: translateX(60%); }
+}
+
+/* Live lamps breathe. A status light that never moves reads as a painted dot. */
+.lamp-live, .lamp-transit { animation: lamp-breathe 2.6s ease-in-out infinite; }
+@keyframes lamp-breathe {
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(1.28); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheen::after, .lamp-live, .lamp-transit { animation: none; }
+  .sheen::after { opacity: 0; }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "cloakpay",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "typecheck": "tsc --noEmit",
+    "db:push": "node scripts/db-push.mjs",
+    "build": "next build --webpack",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@cloak.dev/sdk": "0.2.25",
+    "@neondatabase/serverless": "^1.1.0",
+    "@noble/hashes": "^1.8.0",
+    "@sodax/types": "2.0.0",
+    "@sodax/wallet-sdk-react": "2.0.0",
+    "@solana/web3.js": "^1.98.4",
+    "@tanstack/react-query": "^5.100.10",
+    "animejs": "^4.5.0",
+    "bs58": "^6.0.0",
+    "lucide-react": "^1.14.0",
+    "next": "16.2.6",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "puppeteer-core": "^25.5.0",
+    "sharp": "^0.35.3",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

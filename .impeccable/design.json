@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-06T00:00:00.000Z",
+  "title": "Design System: SodaxPay",
+  "extensions": {
+    "colorMeta": {
+      "aqua": {
+        "role": "primary",
+        "displayName": "Aqua Signal",
+        "canonical": "#0d93c4",
+        "tonalRamp": ["#031f2b", "#052f42", "#07465f", "#095e80", "#0d93c4", "#3fb3dd", "#7fd0ea", "#c3ecf7"]
+      },
+      "aqua-deep": {
+        "role": "primary",
+        "displayName": "Aqua Deep",
+        "canonical": "#075c80",
+        "tonalRamp": ["#021620", "#03222f", "#053446", "#075c80", "#0a7ba9", "#3ba4cd", "#86cbe4", "#cbe9f4"]
+      },
+      "cobalt": {
+        "role": "secondary",
+        "displayName": "Cobalt Sky",
+        "canonical": "#1273c4",
+        "tonalRamp": ["#04182a", "#06253f", "#093a63", "#0c4f87", "#1273c4", "#3d95dc", "#7fbcea", "#c4dff7"]
+      },
+      "zenith": {
+        "role": "secondary",
+        "displayName": "Zenith Blue",
+        "canonical": "#0a4c8f",
+        "tonalRamp": ["#03172c", "#052341", "#073256", "#0a4c8f", "#1268bd", "#4691d8", "#8bbde9", "#cde1f6"]
+      },
+      "azure": {
+        "role": "secondary",
+        "displayName": "Azure Band",
+        "canonical": "#3ba4e0",
+        "tonalRamp": ["#0a2939", "#0f3a52", "#16556f", "#1f7ba7", "#3ba4e0", "#6dbde9", "#9fd5f1", "#d3ecfa"]
+      },
+      "shallow": {
+        "role": "secondary",
+        "displayName": "Shallow Water",
+        "canonical": "#7fd4ee",
+        "tonalRamp": ["#123039", "#1a4653", "#255f72", "#367f95", "#4ea4bd", "#66c0da", "#7fd4ee", "#c9edf8"]
+      },
+      "lagoon": {
+        "role": "secondary",
+        "displayName": "Lagoon",
+        "canonical": "#2ec8e6",
+        "tonalRamp": ["#082c34", "#0c414c", "#115b6a", "#177b8f", "#1f9fb8", "#2ec8e6", "#71dcf0", "#bdeff8"]
+      },
+      "horizon": {
+        "role": "secondary",
+        "displayName": "Horizon Warm",
+        "canonical": "#ffe9b8",
+        "tonalRamp": ["#3d3018", "#584524", "#755c31", "#957742", "#b89557", "#d8b678", "#f0d69c", "#ffe9b8"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Sky Ink",
+        "canonical": "#06264f",
+        "tonalRamp": ["#02101f", "#04192f", "#06264f", "#0d3a72", "#1a4478", "#4a6b98", "#7d97ba", "#cfdcea"]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#1a4478",
+        "tonalRamp": ["#050f1c", "#081c33", "#0e2c50", "#1a4478", "#2a5e9c", "#5285bd", "#8db1d6", "#d0e0ef"]
+      },
+      "ink-mut": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#4a6b98",
+        "tonalRamp": ["#0d1725", "#152540", "#20385c", "#2f4f79", "#4a6b98", "#7391b7", "#a4bad3", "#d8e3ef"]
+      },
+      "ink-dim": {
+        "role": "neutral",
+        "displayName": "Ink Dim",
+        "canonical": "#7d97ba",
+        "tonalRamp": ["#16202d", "#213048", "#2f4463", "#425c81", "#5d7a9e", "#7d97ba", "#a8bcd4", "#dde6f0"]
+      },
+      "grass": {
+        "role": "tertiary",
+        "displayName": "Settled Green",
+        "canonical": "#4fb83a",
+        "tonalRamp": ["#0d2409", "#143710", "#1c4d16", "#216d2b", "#3a9429", "#4fb83a", "#86e26b", "#c9f4b8"]
+      },
+      "grass-deep": {
+        "role": "tertiary",
+        "displayName": "Settled Green Deep",
+        "canonical": "#216d2b",
+        "tonalRamp": ["#081a09", "#0d2a0e", "#154014", "#216d2b", "#2f9a3c", "#54c260", "#8ddc93", "#cbf2ce"]
+      },
+      "sun": {
+        "role": "tertiary",
+        "displayName": "Transit Amber",
+        "canonical": "#ffc531",
+        "tonalRamp": ["#3a2703", "#553a05", "#754f07", "#a86a08", "#d99a13", "#ffc531", "#ffd970", "#ffeeb9"]
+      },
+      "sun-deep": {
+        "role": "tertiary",
+        "displayName": "Transit Amber Deep",
+        "canonical": "#a86a08",
+        "tonalRamp": ["#2b1c02", "#3f2903", "#5c3c05", "#7d5206", "#a86a08", "#d18f1c", "#e9b757", "#f7ddab"]
+      },
+      "alarm": {
+        "role": "tertiary",
+        "displayName": "Alarm Red",
+        "canonical": "#d94a3d",
+        "tonalRamp": ["#2c0b08", "#43110d", "#5f1a14", "#8b1f1f", "#b5342b", "#d94a3d", "#ff8a7d", "#fbd2cc"]
+      },
+      "alarm-deep": {
+        "role": "tertiary",
+        "displayName": "Alarm Red Deep",
+        "canonical": "#8b1f1f",
+        "tonalRamp": ["#210707", "#330b0b", "#4c1111", "#6a1717", "#8b1f1f", "#b93b33", "#dc7a70", "#f6cdc7"]
+      },
+      "on-sky": {
+        "role": "neutral",
+        "displayName": "On Sky White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#1a2634", "#2c3d50", "#48607a", "#6d86a2", "#98adc4", "#c2d2e2", "#e5eef6", "#ffffff"]
+      },
+      "wordmark-tail": {
+        "role": "primary",
+        "displayName": "Wordmark Ice",
+        "canonical": "#8fe3ff",
+        "tonalRamp": ["#0c2c3a", "#114254", "#175c74", "#207c99", "#2fa2c4", "#59c6e6", "#8fe3ff", "#d3f3ff"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero statement only, white on the darkened upper sky. Selawik 700, hard-broken across two lines, text-wrap: balance." },
+      "amount": { "displayName": "Amount", "purpose": "The checkout's amount due — the largest ink-on-glass object in the system. Tabular." },
+      "headline": { "displayName": "Headline", "purpose": "Section closers and page headings; the display treatment at pane scale." },
+      "lede": { "displayName": "Lede", "purpose": "The single paragraph under the hero. Selawik 350, max-width 34rem, white at 95%." },
+      "title": { "displayName": "Title", "purpose": "Board row primaries, step labels, stop names. Selawik 600." },
+      "body": { "displayName": "Body", "purpose": "Explanatory prose inside panes." },
+      "body-small": { "displayName": "Fine print", "purpose": "Board footers, self-custody notes, quote disclaimers." },
+      "signage": { "displayName": "Signage", "purpose": "The wayfinding register: column heads, From/To, stop keys, timers, footer links. Uppercase, 0.14em." },
+      "rail-label": { "displayName": "Rail label", "purpose": "The board rail's own caption. Uppercase, 0.13em, aqua-deep." },
+      "mono": { "displayName": "Measurement", "purpose": "DM Mono for hashes, addresses, token lists, and checkout metadata labels. Never used as a technical costume." }
+    },
+    "shadows": [
+      { "name": "lift-1", "value": "0 1px 2px rgba(6,38,79,0.16), 0 2px 6px -2px rgba(6,38,79,0.20)", "purpose": "Small controls and objects resting near their ground." },
+      { "name": "lift-2", "value": "0 2px 4px rgba(6,38,79,0.14), 0 10px 24px -8px rgba(6,38,79,0.34)", "purpose": "The standard pane — default for glass floating on the sky." },
+      { "name": "lift-3", "value": "0 4px 8px rgba(6,38,79,0.16), 0 26px 60px -18px rgba(6,38,79,0.46)", "purpose": "The board and pane-strong. Architectural tier; one per surface." },
+      { "name": "edge-lit", "value": "inset 0 1px 0 rgba(255,255,255,0.98)", "purpose": "The lit top edge every glazed surface owes. Raised to rgba(255,255,255,1) on pane-strong, board and rail." },
+      { "name": "edge-shade", "value": "inset 0 -1px 0 rgba(6,38,79,0.10)", "purpose": "The shaded underside. Paired with edge-lit — the pairing is what reads as thickness." },
+      { "name": "well-inset", "value": "inset 0 2px 5px rgba(6,38,79,0.16), inset 0 -1px 0 rgba(255,255,255,0.92)", "purpose": "Field shells. Inverts the recipe so the well reads as carved into the pane." },
+      { "name": "gel-body", "value": "inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -2px 4px rgba(4,44,74,0.34), 0 1px 2px rgba(6,38,79,0.28), 0 8px 20px -6px rgba(11,127,174,0.62)", "purpose": "The primary gel lozenge: lit rim, inner bottom shade, contact shadow, coloured cast." },
+      { "name": "gel-pressed", "value": "inset 0 2px 6px rgba(4,44,74,0.46), 0 1px 2px rgba(6,38,79,0.24)", "purpose": ":active state — the lozenge physically depresses and loses its cast." },
+      { "name": "lamp-bleed", "value": "inset 0 1px 1px rgba(255,255,255,0.85), 0 0 8px var(--lamp-glow), 0 1px 2px rgba(6,38,79,0.34)", "purpose": "The only zero-offset glow permitted: light emitted by a status lamp, not light blocked by a surface." },
+      { "name": "focus-ring", "value": "0 0 0 3px rgba(13,147,196,0.30)", "purpose": "Field focus. Global :focus-visible is instead a 3px solid #ffffff outline at 2px offset." }
+    ],
+    "motion": [
+      { "name": "ease-aero", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The only CSS easing in the system. Buttons, fields, board row hover." },
+      { "name": "control-duration", "value": "160ms", "purpose": "Button and field state transitions." },
+      { "name": "row-duration", "value": "220ms", "purpose": "Board row hover tint." },
+      { "name": "board-resolve", "value": "anime.js v4: opacity [0,1], y [-6,0], filter blur(5px)→blur(0px), 620ms, ease out(4), stagger 55ms", "purpose": "Authored moment 1 — the board settling on arrival (components/Board.tsx BoardRows). Rows are fully visible before the script runs." },
+      { "name": "arrival-beat", "value": "anime.js v4: .arrival-mark scale [0.6,1] opacity [0,1] 620ms out(5); .board-rail backgroundColor rgba(134,226,107,0.42)→transparent 1400ms out(3)", "purpose": "Authored moment 2 — settlement arriving (components/IntentStatus.tsx). The one place the surface celebrates." },
+      { "name": "reveal", "value": "anime.js v4: opacity [0,1], y [8,0], 520ms, ease out(4)", "purpose": "The shared, unremarkable entrance for a block that has just become relevant (components/Reveal.tsx)." },
+      { "name": "spin-slow", "value": "animation: spin 1s linear infinite", "purpose": "The only CSS keyframe animation — in-button loading rings." },
+      { "name": "reduced-motion", "value": "@media (prefers-reduced-motion: reduce) { animation-duration: 0.01ms; transition-duration: 0.01ms }", "purpose": "Honoured globally in CSS and re-checked in JS before any anime.js scope is created." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "container-wide", "value": "max-w-6xl (72rem) — explanatory surfaces" },
+      { "name": "container-task", "value": "max-w-xl (36rem) — surfaces the user must complete" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Gel Button (primary)",
+      "kind": "button",
+      "refersTo": "button-gel",
+      "description": "The primary action: a lozenge of coloured glass with a specular cap. Lifts on hover, depresses on press.",
+      "html": "<button class=\"ds-btn-gel\">Create a payment link</button>",
+      "css": ".ds-btn-gel { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 24px; border: 0; border-radius: 23px; font-family: 'Selawik', -apple-system, 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 15px; letter-spacing: -0.005em; color: #ffffff; text-shadow: 0 1px 2px rgba(4,44,74,0.55); cursor: pointer; overflow: hidden; background: linear-gradient(180deg, #4fc4ec 0%, #1b9fd0 48%, #0b7fae 52%, #0a6d99 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -2px 4px rgba(4,44,74,0.34), 0 1px 2px rgba(6,38,79,0.28), 0 8px 20px -6px rgba(11,127,174,0.62); transition: transform 160ms cubic-bezier(0.16,1,0.3,1), box-shadow 160ms cubic-bezier(0.16,1,0.3,1), filter 160ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-gel::before { content: ''; position: absolute; inset: 2px 3px auto 3px; height: 44%; border-radius: 21px 21px 50% 50% / 21px 21px 12px 12px; background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.16) 100%); pointer-events: none; } .ds-btn-gel:hover { transform: translateY(-1px); filter: saturate(1.12) brightness(1.04); } .ds-btn-gel:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; } .ds-btn-gel:active { transform: translateY(1px); box-shadow: inset 0 2px 6px rgba(4,44,74,0.46), 0 1px 2px rgba(6,38,79,0.24); } .ds-btn-gel:disabled { cursor: not-allowed; filter: grayscale(0.55) brightness(1.06); opacity: 0.65; transform: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 1px 2px rgba(6,38,79,0.18); }"
+    },
+    {
+      "name": "Pearl Button (secondary)",
+      "kind": "button",
+      "refersTo": "button-pearl",
+      "description": "The same lozenge in clear glass. Header CTA, wallet connectors, share and outbound links.",
+      "html": "<button class=\"ds-btn-pearl\">How routing works</button>",
+      "css": ".ds-btn-pearl { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 23px; font-family: 'Selawik', -apple-system, 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 15px; color: #075c80; cursor: pointer; overflow: hidden; text-decoration: none; background: linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.62) 48%, rgba(224,242,253,0.62) 52%, rgba(240,250,255,0.86) 100%); border: 1px solid rgba(255,255,255,0.92); box-shadow: inset 0 1px 0 rgba(255,255,255,1), inset 0 -2px 3px rgba(6,38,79,0.10), 0 1px 2px rgba(6,38,79,0.18), 0 6px 16px -6px rgba(6,38,79,0.34); backdrop-filter: blur(14px) saturate(170%); -webkit-backdrop-filter: blur(14px) saturate(170%); transition: transform 160ms cubic-bezier(0.16,1,0.3,1), filter 160ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-pearl:hover { transform: translateY(-1px); filter: brightness(1.04); } .ds-btn-pearl:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; } .ds-btn-pearl:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Chain Family Chip",
+      "kind": "chip",
+      "refersTo": "chip-family",
+      "description": "Selects a chain family (EVM, Solana, Sui, Stellar, ICON). Selected state lights up with an aqua rim and cast rather than filling in.",
+      "html": "<div style=\"display:flex;gap:8px;flex-wrap:wrap\"><button class=\"ds-chip ds-chip-active\">EVM</button><button class=\"ds-chip\">Solana</button><button class=\"ds-chip\">Stellar</button></div>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 9999px; font-family: 'Selawik', -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; color: #1a4478; background: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.7); transition: all 160ms cubic-bezier(0.16,1,0.3,1); } .ds-chip:hover { background: rgba(255,255,255,0.7); } .ds-chip:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; } .ds-chip-active { color: #075c80; background: rgba(255,255,255,0.92); border: 1px solid #0d93c4; box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 4px 14px -4px rgba(24,168,212,0.5); }"
+    },
+    {
+      "name": "Pane",
+      "kind": "card",
+      "refersTo": "pane",
+      "description": "The standard glazed container. Lit top edge, shaded underside, offset drop shadow — the pairing is what reads as thickness. Content must be wrapped in a positioned child so it sits above the gloss.",
+      "html": "<div class=\"ds-pane ds-pane-gloss\"><div class=\"ds-pane-body\"><span class=\"ds-signage\">Origin</span><h3 class=\"ds-pane-title\">You name the fare</h3><p class=\"ds-pane-text\">Pick the chain and token you want to land in, set an amount, add a memo. That becomes a link.</p></div></div>",
+      "css": ".ds-pane { position: relative; border-radius: 14px; padding: 16px 20px; font-family: 'Selawik', -apple-system, 'Segoe UI', system-ui, sans-serif; background: linear-gradient(180deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.30) 18%, rgba(232,246,255,0.26) 60%, rgba(210,238,255,0.40) 100%), rgba(247,252,255,0.58); border: 1px solid rgba(255,255,255,0.72); box-shadow: inset 0 1px 0 rgba(255,255,255,0.98), inset 0 -1px 0 rgba(6,38,79,0.10), 0 2px 4px rgba(6,38,79,0.14), 0 10px 24px -8px rgba(6,38,79,0.34); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); } .ds-pane-gloss::before { content: ''; position: absolute; inset: 1px 1px auto 1px; height: 46%; border-radius: 13px 13px 0 0; background: linear-gradient(180deg, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.22) 46%, rgba(255,255,255,0.06) 78%, rgba(255,255,255,0.00) 100%); pointer-events: none; } .ds-pane-body { position: relative; z-index: 10; } .ds-signage { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #075c80; } .ds-pane-title { margin: 6px 0 0; font-size: 16px; font-weight: 600; line-height: 1.375; color: #06264f; } .ds-pane-text { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: #1a4478; }"
+    },
+    {
+      "name": "Departures Board",
+      "kind": "custom",
+      "refersTo": "board",
+      "description": "The signature structure. Brushed-aluminium rail, ruled rows with a status lamp each, caption on the frame's own foot. Used for registry destinations, the builder form, and live settlement.",
+      "html": "<section class=\"ds-board\"><header class=\"ds-board-rail\"><span class=\"ds-lamp ds-lamp-live\"></span><span class=\"ds-rail-label\">Destinations · live</span><span class=\"ds-rail-meta\">12 networks · 220 tokens</span></header><div class=\"ds-board-row\"><span class=\"ds-lamp ds-lamp-live\"></span><span><span class=\"ds-row-title\">Base</span><span class=\"ds-row-sub\">USDC · WETH · cbBTC</span></span><span class=\"ds-row-value\">31</span></div><div class=\"ds-board-row\"><span class=\"ds-lamp ds-lamp-transit\"></span><span><span class=\"ds-row-title\">Sonic</span><span class=\"ds-row-sub\">USDC · wS · bnUSD</span></span><span class=\"ds-row-value\">24</span></div><div class=\"ds-board-row\"><span class=\"ds-lamp ds-lamp-settled\"></span><span><span class=\"ds-row-title\">Solana</span><span class=\"ds-row-sub\">USDC · SOL · JitoSOL</span></span><span class=\"ds-row-value\">18</span></div><p class=\"ds-board-foot\">Read live from the SODAX registry.</p></section>",
+      "css": ".ds-board { position: relative; border-radius: 16px; overflow: hidden; font-family: 'Selawik', -apple-system, 'Segoe UI', system-ui, sans-serif; background: linear-gradient(180deg, rgba(255,255,255,0.86) 0%, rgba(248,253,255,0.62) 12%, rgba(236,248,255,0.56) 100%); border: 1px solid rgba(255,255,255,0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,1), inset 0 0 0 1px rgba(255,255,255,0.30), 0 4px 8px rgba(6,38,79,0.16), 0 26px 60px -18px rgba(6,38,79,0.46); backdrop-filter: blur(24px) saturate(190%); -webkit-backdrop-filter: blur(24px) saturate(190%); } .ds-board-rail { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; row-gap: 2px; min-height: 44px; padding: 8px 16px; background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(226,242,252,0.80) 46%, rgba(198,226,245,0.72) 52%, rgba(232,246,255,0.86) 100%); border-bottom: 1px solid rgba(6,38,79,0.14); box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 1px 0 rgba(255,255,255,0.65); } .ds-rail-label { font-weight: 600; font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase; color: #075c80; } .ds-rail-meta { margin-left: auto; font-weight: 600; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #4a6b98; font-variant-numeric: tabular-nums; } .ds-board-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid rgba(6,38,79,0.08); transition: background 220ms cubic-bezier(0.16,1,0.3,1); } .ds-board-row:nth-of-type(even) { background: rgba(255,255,255,0.22); } .ds-board-row:hover { background: rgba(255,255,255,0.52); } .ds-row-title { display: block; font-size: 15px; font-weight: 600; color: #06264f; } .ds-row-sub { display: block; margin-top: 2px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 12px; color: #4a6b98; } .ds-row-value { font-size: 13px; color: #1a4478; font-variant-numeric: tabular-nums; } .ds-board-foot { margin: 0; padding: 10px 16px; font-size: 12px; line-height: 1.45; color: #1a4478; background: linear-gradient(180deg, rgba(226,242,252,0.72) 0%, rgba(244,251,255,0.86) 100%); border-top: 1px solid rgba(6,38,79,0.14); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9); } .ds-lamp { width: 13px; height: 13px; border-radius: 50%; flex: none; display: inline-block; background: radial-gradient(circle at 34% 28%, rgba(255,255,255,0.96) 0%, var(--lamp-tint) 46%, var(--lamp-deep) 100%); box-shadow: inset 0 1px 1px rgba(255,255,255,0.85), 0 0 8px var(--lamp-glow), 0 1px 2px rgba(6,38,79,0.34); } .ds-lamp-live { --lamp-tint: #5fd4ff; --lamp-deep: #0a6d94; --lamp-glow: rgba(13,147,196,0.60); } .ds-lamp-transit { --lamp-tint: #ffd970; --lamp-deep: #a86a08; --lamp-glow: rgba(255,197,49,0.62); } .ds-lamp-settled { --lamp-tint: #86e26b; --lamp-deep: #216d2b; --lamp-glow: rgba(79,184,58,0.58); } .ds-lamp-failed { --lamp-tint: #ff8a7d; --lamp-deep: #8b1f1f; --lamp-glow: rgba(217,74,61,0.55); } .ds-lamp-idle { --lamp-tint: #cfe0ef; --lamp-deep: #7d97ba; --lamp-glow: rgba(125,151,186,0.30); }"
+    },
+    {
+      "name": "Status Lamp",
+      "kind": "custom",
+      "refersTo": "lamp",
+      "description": "The state vocabulary: live cyan, transit amber, settled green, failed red, idle pale. Always aria-hidden — the state is stated in text alongside.",
+      "html": "<div style=\"display:flex;gap:16px;align-items:center;font-family:Selawik,-apple-system,'Segoe UI',system-ui,sans-serif;font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#075c80\"><span style=\"display:inline-flex;gap:6px;align-items:center\"><span class=\"ds-lamp ds-lamp-live\"></span>Live</span><span style=\"display:inline-flex;gap:6px;align-items:center\"><span class=\"ds-lamp ds-lamp-transit\"></span>Transit</span><span style=\"display:inline-flex;gap:6px;align-items:center\"><span class=\"ds-lamp ds-lamp-settled\"></span>Settled</span><span style=\"display:inline-flex;gap:6px;align-items:center\"><span class=\"ds-lamp ds-lamp-failed\"></span>Failed</span><span style=\"display:inline-flex;gap:6px;align-items:center\"><span class=\"ds-lamp ds-lamp-idle\"></span>Idle</span></div>",
+      "css": ".ds-lamp { width: 13px; height: 13px; border-radius: 50%; flex: none; display: inline-block; background: radial-gradient(circle at 34% 28%, rgba(255,255,255,0.96) 0%, var(--lamp-tint) 46%, var(--lamp-deep) 100%); box-shadow: inset 0 1px 1px rgba(255,255,255,0.85), 0 0 8px var(--lamp-glow), 0 1px 2px rgba(6,38,79,0.34); } .ds-lamp-live { --lamp-tint: #5fd4ff; --lamp-deep: #0a6d94; --lamp-glow: rgba(13,147,196,0.60); } .ds-lamp-transit { --lamp-tint: #ffd970; --lamp-deep: #a86a08; --lamp-glow: rgba(255,197,49,0.62); } .ds-lamp-settled { --lamp-tint: #86e26b; --lamp-deep: #216d2b; --lamp-glow: rgba(79,184,58,0.58); } .ds-lamp-failed { --lamp-tint: #ff8a7d; --lamp-deep: #8b1f1f; --lamp-glow: rgba(217,74,61,0.55); } .ds-lamp-idle { --lamp-tint: #cfe0ef; --lamp-deep: #7d97ba; --lamp-glow: rgba(125,151,186,0.30); }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field-input",
+      "description": "A carved well (field-shell) holding an inset input. 16px text so iOS does not zoom on focus; focus adds an aqua rim and a 3px aqua ring.",
+      "html": "<div class=\"ds-field-shell\"><div class=\"ds-field-label\">Recipient</div><input class=\"ds-field-input\" placeholder=\"0x…\" /></div>",
+      "css": ".ds-field-shell { border-radius: 12px; padding: 12px 14px; font-family: 'Selawik', -apple-system, 'Segoe UI', system-ui, sans-serif; background: linear-gradient(180deg, rgba(232,245,255,0.70) 0%, rgba(255,255,255,0.52) 100%); border: 1px solid rgba(255,255,255,0.80); box-shadow: inset 0 2px 5px rgba(6,38,79,0.16), inset 0 -1px 0 rgba(255,255,255,0.92); } .ds-field-label { margin-bottom: 8px; font-size: 12px; font-weight: 600; color: #4a6b98; } .ds-field-input { width: 100%; height: 40px; padding: 0 12px; border-radius: 9px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 16px; color: #06264f; background: rgba(255,255,255,0.90); border: 1px solid rgba(6,38,79,0.16); box-shadow: inset 0 2px 4px rgba(6,38,79,0.14); transition: box-shadow 160ms cubic-bezier(0.16,1,0.3,1), border-color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-field-input::placeholder { color: #4a6b98; } .ds-field-input:focus { outline: none; border-color: #0d93c4; box-shadow: inset 0 2px 4px rgba(6,38,79,0.10), 0 0 0 3px rgba(13,147,196,0.30); }"
+    },
+    {
+      "name": "Concourse Header",
+      "kind": "nav",
+      "refersTo": "button-pearl-compact",
+      "description": "A glazed band spanning the surface the way terminal signage does — not a floating pill. Sits on the darkened sky, so its type is white with an on-sky shadow.",
+      "html": "<div class=\"ds-nav\"><a class=\"ds-wordmark\" href=\"#\"><span class=\"ds-mark\"></span><span class=\"ds-wordmark-text\">Sodax<span style=\"color:#8fe3ff\">pay</span></span></a><a class=\"ds-btn-pearl-sm\" href=\"#\">Create a link</a></div>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 72rem; margin: 0 auto; padding: 16px 24px; background: linear-gradient(180deg, rgba(4,32,70,0.78) 0%, rgba(6,48,98,0.52) 100%); font-family: 'Selawik', -apple-system, 'Segoe UI', system-ui, sans-serif; } .ds-wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; } .ds-mark { width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(180deg, #7fd4ee 0%, #1273c4 60%, #0a4c8f 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 2px 6px rgba(8,42,92,0.32); } .ds-wordmark-text { font-size: 20px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; color: #ffffff; text-shadow: 0 1px 2px rgba(3,26,56,0.55); } .ds-btn-pearl-sm { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 23px; font-size: 14px; font-weight: 600; color: #075c80; text-decoration: none; background: linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.62) 48%, rgba(224,242,253,0.62) 52%, rgba(240,250,255,0.86) 100%); border: 1px solid rgba(255,255,255,0.92); box-shadow: inset 0 1px 0 rgba(255,255,255,1), inset 0 -2px 3px rgba(6,38,79,0.10), 0 1px 2px rgba(6,38,79,0.18), 0 6px 16px -6px rgba(6,38,79,0.34); backdrop-filter: blur(14px) saturate(170%); -webkit-backdrop-filter: blur(14px) saturate(170%); transition: transform 160ms cubic-bezier(0.16,1,0.3,1), filter 160ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-pearl-sm:hover { transform: translateY(-1px); filter: brightness(1.04); } .ds-btn-pearl-sm:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }"
+    },
+    {
+      "name": "On-Sky Display Type",
+      "kind": "custom",
+      "refersTo": "display",
+      "description": "The hero statement and lede, white on the darkened upper sky. Ink tokens vanish up here; anything on the sky plate takes on-sky / on-sky-2.",
+      "html": "<div class=\"ds-sky\"><h1 class=\"ds-display\">Every chain<br />arrives here.</h1><p class=\"ds-lede\">Ask to be paid in the token and chain you actually want. Whoever pays uses whatever they already hold.</p></div>",
+      "css": ".ds-sky { padding: 32px 24px 40px; background: linear-gradient(180deg, rgba(4,32,70,0.90) 0%, rgba(6,48,98,0.72) 50%, rgba(18,115,196,0.55) 100%); font-family: 'Selawik', -apple-system, 'Segoe UI', system-ui, sans-serif; } .ds-display { margin: 0; font-weight: 700; font-size: clamp(2.6rem, 8.5vw, 5rem); letter-spacing: -0.035em; line-height: 0.98; text-wrap: balance; color: #ffffff; text-shadow: 0 1px 2px rgba(3,26,56,0.50), 0 2px 24px rgba(3,26,56,0.42); } .ds-lede { margin: 24px 0 0; font-weight: 350; font-size: clamp(1.0625rem, 2.2vw, 1.25rem); line-height: 1.5; max-width: 34rem; color: rgba(255,255,255,0.95); text-shadow: 0 1px 2px rgba(3,26,56,0.46); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Departures, Aero-Glazed",
+    "overview": "A cross-chain payment is an itinerary — an origin, a transfer at the Sonic hub, a destination, and a wait nobody can shorten. So the surface is not a product page; it is a transit information system. Everything of consequence is stated on a board: a glazed departures panel with a brushed rail, ruled rows, and a status lamp per row. The board is deliberately one component doing two jobs — on the landing surface it carries live registry destinations, at checkout it carries the payer's own route. The structure a stranger reads on the way in is the structure that pays them.\n\nThe material world is Frutiger Aero, held honestly rather than as pastiche: a self-hosted photographic sky fixed behind everything, wet glass panes with a lit top edge and a shaded underside, brushed-aluminium rails, gel lozenge buttons with specular caps, and jewel status lamps. Blur here is the material itself, not decoration. Depth is always physical — an offset shadow with a real light direction, never a symmetrical glow. The type register is wayfinding: Selawik (Microsoft's metric-compatible Segoe UI substitute, SIL OFL — the actual Aero-era face, not an approximation) set tight and heavy for display, and small, wide-tracked, uppercase for signage.\n\nThe surface explicitly refuses the category default: no centred hero over a synthetic gradient, no dark-mode-with-neon crypto register, no flat card grid. The first viewport is asymmetric — headline upper-left in white on the darkened sky, the board floating over the waterline at the right, gel CTA docked at the board's foot.",
+    "keyCharacteristics": [
+      "Photographic sky as the permanent ground; every surface floats over it.",
+      "One structure — the board — reused across explanation and transaction.",
+      "Glass with thickness: lit top edge, shaded underside, offset drop shadow.",
+      "Ink is always tinted from the sky. Never neutral gray.",
+      "Signal colour is reserved for lamps and state, never for decoration.",
+      "Two authored motion moments only; content is legible before any script runs."
+    ],
+    "rules": [
+      { "name": "The No-Gray Rule", "body": "There is no neutral gray in this system. Every text tone is ink tinted from the sky's hue; every border is either white at partial alpha (a lit edge) or rgba(6,38,79,·) (a shaded one).", "section": "colors" },
+      { "name": "The On-Sky Rule", "body": "Ink tokens are tuned for pale glass and vanish against the darkened upper sky. Any text that sits directly on the sky plate — wordmark, page headings above the board, back links, checkout header labels — takes on-sky or on-sky-2 (white plus a 0 1px 2px rgba(3,26,56,0.55) shadow). Reach for the class, do not hand-fix each instance.", "section": "colors" },
+      { "name": "The Lamp Monopoly Rule", "body": "Grass, sun, and alarm exist to report state. They never tint a background, a border, or a heading for emphasis. If a colour is not saying 'settled / in transit / failed', it is aqua or ink.", "section": "colors" },
+      { "name": "The Signage Register Rule", "body": "Small type in this world is either signage (600 / 11px / uppercase / wide-tracked) or measurement (DM Mono). There is no third small style. A 12px sentence-case sans label is out of world.", "section": "typography" },
+      { "name": "The Tabular Rule", "body": "Any number that can change while the user watches — amounts, token counts, the settlement timer — carries font-variant-numeric: tabular-nums so it does not shimmer as it ticks.", "section": "typography" },
+      { "name": "The Container Rule", "body": "Explanatory surfaces are max-w-6xl; anything the user has to complete or verify is max-w-xl. Width is how the system signals 'read' versus 'act'.", "section": "layout" },
+      { "name": "The One-Board Rule", "body": "Related fields belong to one board separated by hairlines. Do not break a single task into multiple floating cards — a departures board is one object.", "section": "layout" },
+      { "name": "The Offset Rule", "body": "Every shadow has vertical offset. A zero-offset halo (0 0 Npx) is forbidden on any surface — it has no light source and instantly reads as generic glow. The single exception is the lamp's coloured bleed (0 0 8px), which is light emitted, not light blocked.", "section": "elevation" },
+      { "name": "The Two-Edge Rule", "body": "No glazed surface ships with only one of its edges. If you add a lit top edge, you owe it a shaded underside; a pane with only a highlight looks like a sticker.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do give every glazed surface both edges: inset 0 1px 0 rgba(255,255,255,0.98) on top and inset 0 -1px 0 rgba(6,38,79,0.10) beneath, plus one of Lift 1/2/3.",
+      "Do put any text that lands on the sky plate in on-sky / on-sky-2 rather than an ink token.",
+      "Do state status in text alongside every lamp — the lamps are decorative to a screen reader.",
+      "Do run gradients at 180deg with the tonal break near 48–52% when a surface should read as gel or brushed metal.",
+      "Do caption content on the board's own foot or rail, where it has a ground, rather than floating small print on the photograph.",
+      "Do keep saturation above 100% in every backdrop-filter so the sky's colour survives the glass.",
+      "Do set text inputs at 16px so iOS does not zoom on focus.",
+      "Do animate from an already-visible state and guard every animation with prefers-reduced-motion."
+    ],
+    "donts": [
+      "Don't use a zero-offset shadow (0 0 Npx) on any surface. The only emitted glow in the system is the lamp's coloured bleed.",
+      "Don't introduce neutral gray. Text is ink; borders are white-alpha or rgba(6,38,79,·).",
+      "Don't use grass, sun, or alarm for anything but state. No green headings, no amber emphasis.",
+      "Don't deepen the global sky scrim to fix a local contrast problem — add a localised veil the way .hero-veil does, and keep its horizontal insets non-negative on mobile.",
+      "Don't give the pane gloss a bottom radius or a hard terminator; it must fade to fully transparent.",
+      "Don't add a third small type style. Small text is signage (600/11px/uppercase/0.14em) or DM Mono measurement.",
+      "Don't add a second animation library. anime.js v4 is the only one (framer-motion was removed); there are exactly two authored moments — the board's staggered resolve in BoardRows (opacity, y: -6 → 0, blur(5px) → 0, 620ms, out(4), 55ms stagger) and the arrival beat in IntentStatus (the check mark scaling 0.6 → 1 over 620ms while the rail flashes green and fades over 1400ms). Reveal is the one shared, unremarkable entrance.",
+      "Don't break a single task across multiple floating cards; use one board with hairline-separated steps.",
+      "Don't centre a hero over a synthetic gradient, or reach for the dark-neon crypto register. Both are the defaults this world exists to refuse."
+    ]
+  }
+}
