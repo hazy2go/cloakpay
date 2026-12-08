@@ -31,6 +31,7 @@ import {
   type PaymentQuote,
 } from '@/lib/pay';
 import { USDC_DECIMALS, USDC_SYMBOL } from '@/lib/constants';
+import { fetchShieldFee } from '@/lib/shieldFeeClient';
 
 /** What the checkout needs from a link: never the receiver, only where to pay. */
 export type CheckoutLink = { id: string; amount: string; receivingAddress: string };
@@ -76,6 +77,7 @@ function CheckoutInner({ link }: { link: CheckoutLink }) {
   const showSwitchChain = srcChainType === 'EVM' && isWrongChain;
 
   const [srcTokens, setSrcTokens] = useState<ApiToken[]>([]);
+  const [shieldFeeUsdc, setShieldFeeUsdc] = useState<bigint | null>(null);
   const [srcToken, setSrcToken] = useState<ApiToken | null>(null);
   const [loadingTokens, setLoadingTokens] = useState(false);
 
@@ -119,9 +121,13 @@ function CheckoutInner({ link }: { link: CheckoutLink }) {
       setQuoting(true);
       setQuoteError(null);
       try {
+        // The shielding fee rides on top: the receiver keeps the full invoice.
+        const fee = await fetchShieldFee();
+        if (cancelled) return;
+        setShieldFeeUsdc(fee.usdc);
         const res = await fetchPaymentQuote({
           srcToken: srcToken!,
-          targetOutput: parseUnits(link.amount, USDC_DECIMALS),
+          targetOutput: parseUnits(link.amount, USDC_DECIMALS) + fee.usdc,
         });
         if (cancelled) return;
         if (!res.ok) {
@@ -333,11 +339,18 @@ function CheckoutInner({ link }: { link: CheckoutLink }) {
                       accent
                     />
                     <Row label="They receive" value={`${link.amount} ${USDC_SYMBOL}`} />
+                    {shieldFeeUsdc !== null && (
+                      <Row
+                        label="Privacy fee"
+                        value={`${trimDisplay(formatUnits(shieldFeeUsdc, USDC_DECIMALS))} ${USDC_SYMBOL}`}
+                        muted
+                      />
+                    )}
                     <Row label="Route" value={`${chainLabel(srcChainKey)} → ${DST_LABEL}`} />
                     <Row label="Rate" value={`1 ${srcToken.symbol} ≈ ${quote.rate.toFixed(4)} ${USDC_SYMBOL}`} muted />
                     <div className="mt-4 border-t border-line-2 pt-3">
                       <p className="text-xs leading-relaxed text-ink-mut">
-                        Quoted by the SODAX API and refreshed every 30 seconds. It includes a 0.5% buffer so the receiver never gets less than the full amount.
+                        Quoted by the SODAX API and refreshed every 30 seconds. The privacy fee is the Solana gas that moves this payment into the receiver&apos;s private balance, at cost and at today&apos;s SOL price; CloakPay adds nothing. A 0.5% buffer means the receiver never gets less than the full amount.
                       </p>
                     </div>
                   </>

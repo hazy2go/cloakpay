@@ -3,8 +3,9 @@
  * Browser only. Every read goes through the same-origin Solana RPC proxy.
  */
 
-import { receiverAddress, receiverSigner, type IssuedLink } from './cloakKeys';
+import { receiverAddress, receiverSeed, receiverSigner, type IssuedLink } from './cloakKeys';
 import { SOLANA_USDC } from './constants';
+import { fetchShieldFee } from './shieldFeeClient';
 
 export type ReceiverState =
   /** Nothing has ever happened at this address. */
@@ -98,59 +99,121 @@ export async function scanReceivers(
   return rows;
 }
 
+async function confirmSlot(signature: string, timeoutMs = 60_000): Promise<bigint> {
+  const until = Date.now() + timeoutMs;
+  while (Date.now() < until) {
+    const res = await rpc<{ value: ({ slot: number; err: unknown; confirmationStatus?: string } | null)[] }>(
+      'getSignatureStatuses',
+      [[signature], { searchTransactionHistory: false }],
+    );
+    const st = res.value[0];
+    if (st?.err) throw new Error(`transaction failed: ${JSON.stringify(st.err)}`);
+    if (st && (st.confirmationStatus === 'confirmed' || st.confirmationStatus === 'finalized')) return BigInt(st.slot);
+    await new Promise(r => setTimeout(r, 1_500));
+  }
+  throw new Error('transaction not confirmed in time');
+}
+
 /**
  * Shields what sits at receiving address `index` into the receiver's Cloak account.
  *
  * `depositFromDerivedKey` with R as the depositor and the receiver's spend key
- * as the note owner. R holds no SOL, so the `fundAccounts` hook asks CloakPay's
- * gas station for exactly what R and the deposit's program accounts are short.
- * The receiver's own wallet never funds R.
+ * as the note owner. R holds no SOL, so the `fundAccounts` hook gets one
+ * transaction from CloakPay's gas station that sends R and the deposit's program
+ * accounts exactly what they are short and, in the same transaction, takes the
+ * shielding fee back out of R's USDC. The payer already paid that fee on top of
+ * the invoice. R signs it here; the receiver's own wallet never touches R.
  */
 export async function shieldReceiver(
   spendKey: Uint8Array,
   index: number,
   log: (line: string) => void,
-): Promise<{ signature: string; amount: bigint }> {
+): Promise<{ signature: string; amount: bigint; fee: bigint }> {
   const cloak = await import('@cloak.dev/sdk');
-  const rpc = cloak.createCloakRpc(rpcUrl());
+  const { Keypair, Transaction } = await import('@solana/web3.js');
+  const rpcClient = cloak.createCloakRpc(rpcUrl());
   const R = await receiverSigner(spendKey, index);
+  const rKeypair = Keypair.fromSeed(receiverSeed(spendKey, index));
   const mint = SOLANA_USDC as Parameters<typeof cloak.readReceiverTokenBalance>[2];
 
-  const amount = await cloak.readReceiverTokenBalance(rpc, R.address, mint);
-  if (amount < 1_000_000n) throw new Error('Less than 1 USDC here, under Cloak’s minimum deposit.');
+  const held = await cloak.readReceiverTokenBalance(rpcClient, R.address, mint);
+  const quote = await fetchShieldFee(R.address);
+  if (!quote.ticket) throw new Error('The server did not issue a fee ticket.');
+  const ticket = quote.ticket;
+  const amount = held - quote.usdc;
+  log(`Shielding fee ${formatUsdc(quote.usdc)} USDC (${quote.lamports} lamports at the SODAX API's SOL price)`);
+  if (amount < 1_000_000n) throw new Error('After the shielding fee, less than 1 USDC is left: under Cloak’s minimum deposit.');
 
+  let station: string | undefined;
   const outcome = await cloak.withShieldRetries(
     () =>
-      cloak.depositFromDerivedKey(rpc, R, R, amount, log, undefined, {
+      cloak.depositFromDerivedKey(rpcClient, R, R, amount, log, undefined, {
         relayUrl: cloak.CLOAK_PRODUCTION_RELAY_URL,
         programId: cloak.CLOAK_PROGRAM_ID,
         mint,
         noteSpendKey: spendKey,
         fundAccounts: async targets => {
-          log(`Gas station: funding ${targets.length} account(s)`);
+          log(`Gas station: funding ${targets.length} account(s), fee paid from the payment`);
           const res = await fetch('/api/gas', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+              ticket,
               targets: targets.map(t => ({ name: t.name, address: t.address, lamports: t.lamports.toString() })),
             }),
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new cloak.DoNotRetry(data.error ?? `gas station ${res.status}`);
-          return { slot: BigInt(data.slot) };
+          const tx = Transaction.from(Uint8Array.from(atob(data.tx), c => c.charCodeAt(0)));
+          station = tx.feePayer?.toBase58();
+          tx.partialSign(rKeypair);
+          const signature = await rpc<string>('sendTransaction', [
+            tx.serialize().toString('base64'),
+            { encoding: 'base64', preflightCommitment: 'confirmed', maxRetries: 3 },
+          ]);
+          return { slot: await confirmSlot(signature) };
         },
       }),
     { onRetry: (n, ms, err) => log(`Retry ${n} in ${Math.round(ms / 1000)}s: ${err}`), attempts: 3 },
   );
 
-  // Close R's emptied token account if it is empty. No dust destination: sweeping
-  // anything to a wallet the receiver controls would link R to them.
+  // Close R's emptied token account. No dust destination: sweeping tokens to a
+  // wallet the receiver controls would link R to them.
   try {
-    await cloak.cleanupReceivingAddress(rpc, R, undefined, mint);
+    await cloak.cleanupReceivingAddress(rpcClient, R, undefined, mint);
   } catch {
     // Cleanup is housekeeping; the deposit already landed.
   }
-  return { signature: outcome.signature, amount };
+  // Whatever SOL R still holds (unspent fee budget, returned rent) goes back to
+  // the gas station that sent it. R is already linked to the station, so this
+  // reveals nothing new.
+  if (station) {
+    try {
+      await returnLeftoverSol(rKeypair, station);
+    } catch {
+      // Best effort.
+    }
+  }
+  return { signature: outcome.signature, amount, fee: quote.usdc };
+}
+
+async function returnLeftoverSol(R: import('@solana/web3.js').Keypair, station: string): Promise<void> {
+  const { PublicKey, SystemProgram, Transaction } = await import('@solana/web3.js');
+  const bal = await rpc<{ value: number }>('getBalance', [R.publicKey.toBase58(), { commitment: 'confirmed' }]);
+  const send = bal.value - 5_000;
+  if (send <= 0) return;
+  const { value } = await rpc<{ value: { blockhash: string; lastValidBlockHeight: number } }>('getLatestBlockhash', [
+    { commitment: 'confirmed' },
+  ]);
+  const tx = new Transaction({ feePayer: R.publicKey, blockhash: value.blockhash, lastValidBlockHeight: value.lastValidBlockHeight });
+  tx.add(SystemProgram.transfer({ fromPubkey: R.publicKey, toPubkey: new PublicKey(station), lamports: send }));
+  tx.sign(R);
+  await rpc<string>('sendTransaction', [tx.serialize().toString('base64'), { encoding: 'base64' }]);
+}
+
+function formatUsdc(v: bigint): string {
+  const s = v.toString().padStart(7, '0');
+  return `${s.slice(0, -6)}.${s.slice(-6)}`.replace(/0+$/, '').replace(/\.$/, '');
 }
 
 /** The private balance of the account, per token, as decimal strings. */

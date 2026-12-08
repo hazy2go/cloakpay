@@ -96,7 +96,7 @@ export default async function Home() {
             n={3}
             who="You"
             title="Shield it"
-            body="Open Your links and press Shield. The USDC moves into your private Cloak balance. CloakPay covers the Solana fees, so your wallet never touches the address."
+            body="Open Your links and press Shield. The USDC moves into your private Cloak balance. The payer already covered the Solana gas at cost, so your wallet never touches the address."
           />
         </ol>
       </section>
