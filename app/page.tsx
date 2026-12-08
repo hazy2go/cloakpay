@@ -177,6 +177,10 @@ export default async function Home() {
               </span>
             </li>
           ))}
+          {/* Blank cells so the last row of each grid width ends flush. */}
+          {gridFillers(facts.destinations.length).map(f => (
+            <li key={f.key} aria-hidden="true" className={`bg-sheet ${f.className}`} />
+          ))}
         </ul>
       </section>
 
@@ -197,6 +201,18 @@ export default async function Home() {
       </section>
     </SiteFrame>
   );
+}
+
+/** Empty cells to finish the last row at 2, 3 and 4 columns (base, sm, lg). */
+function gridFillers(n: number): { key: string; className: string }[] {
+  const out: { key: string; className: string }[] = [];
+  const add = (cols: number, className: string) => {
+    for (let i = 0; i < (cols - (n % cols)) % cols; i++) out.push({ key: `${cols}-${i}`, className });
+  };
+  add(2, 'sm:hidden');
+  add(3, 'hidden sm:block lg:hidden');
+  add(4, 'hidden lg:block');
+  return out;
 }
 
 function formatFee(units: bigint): string {
