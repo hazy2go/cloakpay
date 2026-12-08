@@ -21,7 +21,7 @@ import { useShowcase } from '@/lib/showcase';
  * API; the wallet and the payment are simulated. Only renders in showcase mode.
  */
 
-const DEMO_CHAINS = ['0x2105.base', 'ethereum', '0xa4b1.arbitrum', 'sonic', '0x38.bsc', 'solana', 'sui', 'stellar'];
+const DEMO_CHAINS = ['0x2105.base', 'ethereum', '0xa4b1.arbitrum', 'sonic', 'solana', 'hedera', 'robinhood', 'xrp', 'near', 'sui', 'stellar'];
 const DEMO_PAYER = '0x7a3f…91c2';
 
 const PHASES: { phase: PayState['phase']; ms: number }[] = [
