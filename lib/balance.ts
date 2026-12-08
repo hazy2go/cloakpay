@@ -9,7 +9,7 @@
  *
  * Read over plain JSON-RPC rather than through the SDK's per-chain services,
  * which each need their own client constructed. Coverage is deliberately
- * partial — EVM and Solana, where the great majority of payments happen — and
+ * partial — EVM, Solana, NEAR and native XRP — and
  * the result is advisory: an unsupported family returns `unknown` and never
  * blocks a payment we simply could not verify.
  */
@@ -27,7 +27,7 @@ const EVM_NATIVE = new Set([
   '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
 ]);
 
-async function rpc<T>(url: string, method: string, params: unknown[]): Promise<T> {
+async function rpc<T>(url: string, method: string, params: unknown): Promise<T> {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -73,6 +73,42 @@ async function solanaBalance(url: string, mint: string, owner: string): Promise<
   }, 0n);
 }
 
+/** NEAR: native via view_account (yoctoNEAR, includes the storage reserve), NEP-141 via ft_balance_of. */
+async function nearBalance(url: string, token: string, owner: string): Promise<bigint> {
+  if (token === 'NEAR') {
+    const res = await rpc<{ amount: string }>(url, 'query', {
+      request_type: 'view_account',
+      finality: 'final',
+      account_id: owner,
+    });
+    return BigInt(res.amount ?? '0');
+  }
+  const args = btoa(JSON.stringify({ account_id: owner }));
+  const res = await rpc<{ result: number[] }>(url, 'query', {
+    request_type: 'call_function',
+    finality: 'final',
+    account_id: token,
+    method_name: 'ft_balance_of',
+    args_base64: args,
+  });
+  const text = new TextDecoder().decode(Uint8Array.from(res.result ?? []));
+  return BigInt(JSON.parse(text || '"0"') as string);
+}
+
+/** XRPL native balance in drops. Includes the account reserve, so it can overstate what is spendable. */
+async function xrpNativeBalance(url: string, owner: string): Promise<bigint> {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ method: 'account_info', params: [{ account: owner, ledger_index: 'validated' }] }),
+  });
+  if (!res.ok) throw new Error(`rpc account_info http ${res.status}`);
+  const json = (await res.json()) as { result?: { account_data?: { Balance?: string }; error?: string } };
+  if (json.result?.error === 'actNotFound') return 0n;
+  if (!json.result?.account_data) throw new Error(`rpc account_info: ${json.result?.error ?? 'failed'}`);
+  return BigInt(json.result.account_data.Balance ?? '0');
+}
+
 export async function fetchBalance({
   chainKey,
   tokenAddress,
@@ -87,10 +123,21 @@ export async function fetchBalance({
 
   try {
     if (isEvmChain(chainKey)) {
-      return { status: 'ok', balance: await evmBalance(url, tokenAddress, ownerAddress) };
+      let balance = await evmBalance(url, tokenAddress, ownerAddress);
+      // Hedera's relay reports native HBAR in weibars (18 decimals); SODAX lists HBAR at 8 (tinybars).
+      if (chainKey === ChainKeys.HEDERA_MAINNET && EVM_NATIVE.has(tokenAddress.toLowerCase())) {
+        balance /= 10n ** 10n;
+      }
+      return { status: 'ok', balance };
     }
     if (chainKey === ChainKeys.SOLANA_MAINNET) {
       return { status: 'ok', balance: await solanaBalance(url, tokenAddress, ownerAddress) };
+    }
+    if (chainKey === ChainKeys.NEAR_MAINNET) {
+      return { status: 'ok', balance: await nearBalance(url, tokenAddress, ownerAddress) };
+    }
+    if (chainKey === ChainKeys.XRP_MAINNET && EVM_NATIVE.has(tokenAddress.toLowerCase())) {
+      return { status: 'ok', balance: await xrpNativeBalance(url, ownerAddress) };
     }
     return { status: 'unknown', reason: 'balance check not supported on this chain yet' };
   } catch (e) {

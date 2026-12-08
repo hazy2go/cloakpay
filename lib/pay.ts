@@ -20,6 +20,10 @@
 
 import { SOLANA_CHAIN_KEY, SOLANA_USDC } from './constants';
 import type { SodaxChainType } from './chains';
+import { ChainKeys } from '@sodax/types';
+import { RPC_URLS } from './rpc';
+
+const XRP_RPC = RPC_URLS[ChainKeys.XRP_MAINNET] ?? 'https://xrplcluster.com';
 
 // ---------------------------------------------------------------------------
 // Transport
@@ -79,6 +83,16 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 // ---------------------------------------------------------------------------
 
 export type ApiToken = { symbol: string; name: string; decimals: number; address: string; chainKey: string };
+
+/**
+ * Routable token count per chain key, from `GET /tokens`. A chain with zero is
+ * listed by SODAX but not routable yet, so the checkout hides it.
+ */
+export async function fetchRoutableChains(): Promise<Record<string, number>> {
+  const raw = await api<Record<string, unknown[]> | { data: Record<string, unknown[]> }>('tokens');
+  const all = (raw && typeof raw === 'object' && 'data' in raw && !Array.isArray(raw.data) ? raw.data : raw) as Record<string, unknown[]>;
+  return Object.fromEntries(Object.entries(all).map(([k, v]) => [k, Array.isArray(v) ? v.length : 0]));
+}
 
 export async function fetchTokens(chainKey: string): Promise<ApiToken[]> {
   const list = await api<ApiToken[] | { data: ApiToken[] }>(`tokens/${encodeURIComponent(chainKey)}`);
@@ -223,12 +237,15 @@ export async function executePayment({
   inputToken,
   quote,
   walletProvider,
+  srcPublicKey,
   onProgress,
   signal,
 }: {
   srcChainType: SodaxChainType;
   srcChainKey: string;
   srcAddress: string;
+  /** The signer's public key, hex. Stacks only: /intents needs it to build the unsigned tx. */
+  srcPublicKey?: string;
   receivingAddress: string;
   inputToken: string;
   quote: PaymentQuote;
@@ -290,7 +307,15 @@ export async function executePayment({
   emit({ phase: 'building' });
   let created: CreatedIntent;
   try {
-    created = await api<CreatedIntent>('intents', { method: 'POST', body: params });
+    let intentBody: Record<string, unknown> = params;
+    if (srcChainType === 'STACKS') {
+      // The API builds the Stacks tx unsigned and needs the signer's key to do it;
+      // it checks the key derives srcAddress.
+      const key = srcPublicKey ?? (await stacksPublicKey(walletProvider));
+      if (!key) return fail('This Stacks wallet did not share its public key. Reconnect it and try again.');
+      intentBody = { ...params, srcPublicKey: key };
+    }
+    created = await api<CreatedIntent>('intents', { method: 'POST', body: intentBody });
   } catch (e) {
     return fail(`Could not build the payment (${errText(e)}).`);
   }
@@ -416,6 +441,69 @@ type IconProvider = {
   sendTransaction(tx: unknown): Promise<string>;
   waitForTransactionReceipt?(hash: string): Promise<unknown>;
 };
+type InjectiveProvider = { signAndSendTransaction(tx: unknown): Promise<string> };
+type NearProvider = { signAndSubmitTxn(tx: unknown): Promise<string> };
+type StacksProvider = {
+  signAndSendTransaction(tx: { payload: string }): Promise<string>;
+  getPublicKey?(): Promise<string>;
+};
+type XrpProvider = {
+  signTransaction(tx: unknown): Promise<{ tx_blob: string; hash?: string }>;
+  waitForTransactionReceipt(hash: string): Promise<{ validated?: boolean; meta?: { TransactionResult?: string } }>;
+};
+type TronProvider = {
+  signAndSendTransaction(tx: unknown): Promise<string>;
+  waitForTransactionReceipt?(hash: string): Promise<{ receipt?: { result?: string } }>;
+};
+
+async function stacksPublicKey(provider: unknown): Promise<string | undefined> {
+  try {
+    return await (provider as StacksProvider | undefined)?.getPublicKey?.();
+  } catch {
+    return undefined; // browser wallets expose the key on the connected account, not the provider
+  }
+}
+
+/**
+ * The API returns byte fields (Injective's SignDoc) as JSON-serialised
+ * Uint8Arrays: `{ "0": 10, "1": 139, … }`. Turn them back into bytes.
+ */
+function toBytes(v: unknown): Uint8Array {
+  if (v instanceof Uint8Array) return v;
+  if (Array.isArray(v)) return Uint8Array.from(v as number[]);
+  if (typeof v === 'string') {
+    const hex = v.replace(/^0x/, '');
+    if (/^[0-9a-fA-F]*$/.test(hex) && hex.length % 2 === 0) {
+      return Uint8Array.from(hex.match(/../g) ?? [], b => parseInt(b, 16));
+    }
+    return Uint8Array.from(atob(v), c => c.charCodeAt(0));
+  }
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, number>;
+    if (o.type === ('Buffer' as unknown) && Array.isArray((o as unknown as { data: number[] }).data)) {
+      return Uint8Array.from((o as unknown as { data: number[] }).data);
+    }
+    const n = Object.keys(o).length;
+    const out = new Uint8Array(n);
+    for (let i = 0; i < n; i++) out[i] = o[String(i)];
+    return out;
+  }
+  throw new Error('Unexpected byte field in the built transaction.');
+}
+
+/** XRPL submit for a signed blob, used only if the wallet signed without submitting. */
+async function xrpSubmit(blob: string): Promise<void> {
+  const res = await fetch(XRP_RPC, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ method: 'submit', params: [{ tx_blob: blob }] }),
+  });
+  const json = (await res.json()) as { result?: { engine_result?: string; engine_result_message?: string } };
+  const code = json.result?.engine_result ?? '';
+  if (!/^(tes|terQUEUED)/.test(code)) {
+    throw new Error(`XRPL rejected the payment (${code || res.status}: ${json.result?.engine_result_message ?? ''})`);
+  }
+}
 
 /**
  * Signs and broadcasts an unsigned transaction exactly as the API built it,
@@ -464,6 +552,51 @@ async function signAndBroadcast(family: SodaxChainType, provider: unknown, tx: B
       if (p.waitForTransactionReceipt) await p.waitForTransactionReceipt(hash);
       return hash;
     }
+    case 'INJECTIVE': {
+      // tx is { from, to, signedDoc: { bodyBytes, authInfoBytes, chainId, accountNumber } }.
+      // Browser wallets re-broadcast the decoded MsgExecuteContract with their own fee.
+      const doc = (tx.signedDoc ?? {}) as Record<string, unknown>;
+      return (provider as InjectiveProvider).signAndSendTransaction({
+        ...tx,
+        signedDoc: {
+          ...doc,
+          bodyBytes: toBytes(doc.bodyBytes),
+          authInfoBytes: toBytes(doc.authInfoBytes),
+        },
+      });
+    }
+    case 'NEAR': {
+      // tx is { signerId, params: { contractId, method, args, deposit, gas } }; resolves on FINAL.
+      return (provider as NearProvider).signAndSubmitTxn(tx);
+    }
+    case 'STACKS': {
+      // tx is { payload }: a hex contract-call payload the wallet signs and broadcasts.
+      return (provider as StacksProvider).signAndSendTransaction({ payload: String(tx.payload) });
+    }
+    case 'XRP': {
+      // tx.transaction is an unsigned Payment with the intent hash as its memo. GemWallet
+      // autofills, signs and submits it, returning the hash with an empty blob.
+      const p = provider as XrpProvider;
+      const signed = await p.signTransaction(tx.transaction);
+      if (signed.tx_blob) await xrpSubmit(signed.tx_blob);
+      if (!signed.hash) throw new Error('The XRPL wallet returned no transaction hash.');
+      const receipt = await p.waitForTransactionReceipt(signed.hash);
+      const result = receipt?.meta?.TransactionResult;
+      if (result && result !== 'tesSUCCESS') throw new Error(`XRPL payment failed (${result}).`);
+      return signed.hash;
+    }
+    case 'TRON': {
+      // tx is { txID, raw_data, raw_data_hex }. Not yet probed against a live route (no Tron tokens listed).
+      const p = provider as TronProvider;
+      const hash = await p.signAndSendTransaction(tx);
+      if (p.waitForTransactionReceipt) {
+        const r = await p.waitForTransactionReceipt(hash);
+        if (r?.receipt?.result && r.receipt.result !== 'SUCCESS') throw new Error(`Tron transaction failed (${r.receipt.result}).`);
+      }
+      return hash;
+    }
+    default:
+      throw new Error(`Paying from ${family} is not supported yet.`);
   }
 }
 
