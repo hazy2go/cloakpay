@@ -2,18 +2,42 @@ import { getLink } from '@/lib/storage';
 import { notFound } from 'next/navigation';
 import { Check, Lock } from 'lucide-react';
 import { Checkout } from './Checkout';
+import { DemoCheckout, ShowcaseOnly } from './DemoCheckout';
+import { DEMO_ADDRESSES } from '@/lib/showcaseData';
 import { USDC_SYMBOL } from '@/lib/constants';
 import { SiteFrame } from '@/components/SiteFrame';
 
-export default async function PaymentLinkPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PaymentLinkPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { id } = await params;
-  const link = await getLink(id);
+  // Showcase mode's link: sample data, simulated payment (lib/showcase.ts).
+  const demo = id === 'demo';
+  const sp = demo ? await searchParams : {};
+  const demoAmount = typeof sp.a === 'string' && /^\d+(\.\d{1,6})?$/.test(sp.a) ? sp.a : '250';
+  const link = demo
+    ? {
+        id: 'demo',
+        amount: demoAmount,
+        memo: typeof sp.m === 'string' ? sp.m.slice(0, 280) : 'Logo design, final files',
+        receivingAddress: DEMO_ADDRESSES[0],
+        settlement: undefined,
+      }
+    : await getLink(id);
   if (!link) notFound();
 
-  return (
-    <SiteFrame>
-      <section className="mx-auto max-w-xl px-5 py-10 sm:px-6 sm:py-16">
-        <div className="board">
+  const page = (
+      <section className="relative">
+        {/* The inside of the envelope, behind the request slip. */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[220px] sm:h-[280px]">
+          <div className="night h-full" />
+        </div>
+        <div className="relative mx-auto max-w-xl px-5 py-10 sm:px-6 sm:py-16">
+        <div className="board pane-strong">
           <div className="board-rail">
             <span className="rail-label">Payment request</span>
             <span className="seal-tag ml-auto"><Lock size={11} strokeWidth={2.6} /> Private recipient</span>
@@ -45,7 +69,9 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ id
           </dl>
 
           <div className="border-t border-line px-6 py-7 sm:px-8">
-            {link.settlement ? (
+            {demo ? (
+              <DemoCheckout amount={link.amount} />
+            ) : link.settlement ? (
               <AlreadyPaid settledAt={link.settlement.settledAt} />
             ) : (
               <Checkout link={{ id: link.id, amount: link.amount, receivingAddress: link.receivingAddress }} />
@@ -56,9 +82,11 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ id
         <p className="mt-5 text-center text-[13px] leading-relaxed text-ink-mut">
           You sign in your own wallet. CloakPay never holds the money.
         </p>
+        </div>
       </section>
-    </SiteFrame>
   );
+
+  return <SiteFrame tone="night">{demo ? <ShowcaseOnly>{page}</ShowcaseOnly> : page}</SiteFrame>;
 }
 
 /** Settlement is verified server-side before it is recorded, so a paid link stays paid. */

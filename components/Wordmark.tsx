@@ -9,18 +9,21 @@ export function Mark({ size = 26 }: { size?: number }) {
           <path d="M0 2.25 Q2.25 0 4.5 2.25 T9 2.25" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth=".7" />
         </pattern>
       </defs>
-      <rect width="64" height="64" rx="14" fill="#2f3fbf" />
+      <rect width="64" height="64" rx="14" fill="#2a39c8" />
       <rect x="12" y="18" width="40" height="28" rx="4" fill="url(#cp-w)" stroke="#fff" strokeWidth="3.5" />
       <path d="M12 22 L32 36 L52 22" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
 }
 
-export function Wordmark({ className = '' }: { className?: string }) {
+export function Wordmark({ className = '', tone = 'paper' }: { className?: string; tone?: 'paper' | 'night' }) {
   return (
     <Link href="/" className={`inline-flex items-center gap-2.5 ${className}`} aria-label="CloakPay home">
       <Mark />
-      <span className="text-[18px] font-bold tracking-[-0.03em] text-ink" style={{ fontFamily: 'var(--font-display)' }}>
+      <span
+        className={`text-[18px] font-extrabold tracking-[-0.02em] ${tone === 'night' ? 'text-white' : 'text-ink'}`}
+        style={{ fontFamily: 'var(--font-display)', fontStretch: '112%' }}
+      >
         CloakPay
       </span>
     </Link>

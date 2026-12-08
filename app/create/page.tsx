@@ -7,15 +7,17 @@ import { Lamp } from '@/components/Board';
 import { ArrowLeft, ArrowRight, Check, Copy } from 'lucide-react';
 import { SiteFrame } from '@/components/SiteFrame';
 import { ReceiverGate } from '@/components/ReceiverSession';
+import { CreatePreview } from '@/components/GatePreview';
 import { loadIssued, nextIndex, receiverAddress, saveIssued } from '@/lib/cloakKeys';
 import { MAX_LINK_USDC, MIN_LINK_USDC, USDC_SYMBOL } from '@/lib/constants';
+import { SHOWCASE_SPEND_KEY, addShowcaseLink, showcaseLinkUrl } from '@/lib/showcase';
 
 export default function CreatePage() {
   return (
     <SiteFrame>
       <section className="relative">
         <div className="mx-auto max-w-xl px-5 py-10 sm:px-6 sm:py-16">
-          <ReceiverGate>{s => <CreateForm spendKey={s.spendKey} />}</ReceiverGate>
+          <ReceiverGate preview={<CreatePreview />}>{s => <CreateForm spendKey={s.spendKey} />}</ReceiverGate>
         </div>
       </section>
     </SiteFrame>
@@ -28,7 +30,7 @@ const MAX_INDEX_SKIPS = 50;
 function CreateForm({ spendKey }: { spendKey: Uint8Array }) {
   const [amount, setAmount] = useState('');
   const [memo, setMemo] = useState('');
-  const [created, setCreated] = useState<{ id: string; url: string } | null>(null);
+  const [created, setCreated] = useState<{ id: string; url: string; path: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -42,6 +44,15 @@ function CreateForm({ spendKey }: { spendKey: Uint8Array }) {
     if ((amount.split('.')[1]?.length ?? 0) > 6) return setError('USDC has at most 6 decimals.');
 
     setSubmitting(true);
+    if (spendKey === SHOWCASE_SPEND_KEY) {
+      await new Promise(r => setTimeout(r, 700));
+      const m = memo.trim() || undefined;
+      addShowcaseLink(amount, m);
+      const path = showcaseLinkUrl(amount, m);
+      setCreated({ id: 'demo', path, url: `${window.location.origin}/p/${Math.random().toString(36).slice(2, 8)}` });
+      setSubmitting(false);
+      return;
+    }
     try {
       const issued = await loadIssued(spendKey);
       // The local list is a cache. If this browser lost it, the server answers 409
@@ -61,7 +72,7 @@ function CreateForm({ spendKey }: { spendKey: Uint8Array }) {
           ...issued,
           { index, linkId: data.id, amount, memo: memo.trim() || undefined, createdAt: Date.now() },
         ]);
-        setCreated({ id: data.id, url: `${window.location.origin}/p/${data.id}` });
+        setCreated({ id: data.id, path: `/p/${data.id}`, url: `${window.location.origin}/p/${data.id}` });
         return;
       }
       throw new Error('Too many receiving addresses already in use. Open your links page to rescan.');
@@ -86,7 +97,7 @@ function CreateForm({ spendKey }: { spendKey: Uint8Array }) {
   }
 
   if (created) {
-    return <SuccessCard url={created.url} id={created.id} copied={copied} onCopy={copyLink} onAnother={another} />;
+    return <SuccessCard url={created.url} path={created.path} copied={copied} onCopy={copyLink} onAnother={another} />;
   }
 
   return (
@@ -180,7 +191,7 @@ function Step({
   );
 }
 
-function SuccessCard({ url, id, copied, onCopy, onAnother }: { url: string; id: string; copied: boolean; onCopy: () => void; onAnother: () => void }) {
+function SuccessCard({ url, path, copied, onCopy, onAnother }: { url: string; path: string; copied: boolean; onCopy: () => void; onAnother: () => void }) {
   return (
     <Reveal className="space-y-6">
       <header className="space-y-3">
@@ -204,7 +215,7 @@ function SuccessCard({ url, id, copied, onCopy, onAnother }: { url: string; id: 
             <button onClick={onCopy} className="btn-aqua">
               {copied ? (<><Check size={15} strokeWidth={2.8} /> Copied</>) : (<><Copy size={15} strokeWidth={2.4} /> Copy link</>)}
             </button>
-            <Link href={`/p/${id}`} className="btn-pearl">See what your payer sees</Link>
+            <Link href={path} className="btn-pearl">See what your payer sees</Link>
           </div>
         </div>
       </div>

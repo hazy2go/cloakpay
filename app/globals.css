@@ -9,7 +9,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @theme {
-  --color-paper:   #f3f4f6;
+  --color-paper:   #eef0f4;
   --color-sheet:   #ffffff;
   --color-line:    #dde0e6;
   --color-line-2:  #eceef2;
@@ -20,9 +20,16 @@
   --color-ink-dim: #8d94a1;
 
   /* Ultramarine: the ink a cheque is signed in. Actions and the tint only. */
-  --color-aqua:      #2f3fbf;
-  --color-aqua-deep: #24309a;
-  --color-tint:      #e6e9f4;
+  --color-aqua:      #2a39c8;
+  --color-aqua-deep: #1f2b9e;
+  --color-tint:      #e4e8f7;
+
+  /* Night: the inside of the envelope. Only ever behind something private. */
+  --color-night:     #0c1350;
+  --color-night-2:   #151d6e;
+  --color-night-ink: #dfe3ff;
+  --color-night-mut: #9aa3e6;
+  --color-night-line:#2b3592;
 
   /* Status, desaturated so a list full of them stays calm. */
   --color-grass:      #1f7a58;
@@ -294,9 +301,10 @@ select.field-input { cursor: pointer; }
 
 .display {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.02;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  line-height: 1.0;
   color: var(--color-ink);
   text-wrap: balance;
 }
@@ -318,8 +326,72 @@ select.field-input { cursor: pointer; }
 }
 
 .spin-slow { animation: spin 0.9s linear infinite; }
+
+/* ═══ NIGHT: THE INSIDE OF THE ENVELOPE ════════════════════════════════════ */
+
+.night {
+  position: relative;
+  color: var(--color-night-ink);
+  background-color: var(--color-night);
+  background-image:
+    radial-gradient(120% 80% at 85% 30%, rgba(80, 98, 255, 0.28), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(140, 152, 255, 0.06) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(-45deg, rgba(140, 152, 255, 0.045) 0 1px, transparent 1px 5px);
+  isolation: isolate;
+  overflow: hidden;
+}
+.night h1.display, .night h2.display { color: #fff; }
+
+.btn-paper {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; padding: 0 20px; border-radius: 10px;
+  font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  color: var(--color-night); background: #fff; border: 1px solid #fff;
+  transition: background 140ms var(--ease), transform 80ms var(--ease);
+}
+.btn-paper:hover { background: var(--color-night-ink); }
+.btn-paper:active { transform: translateY(1px); }
+
+.btn-ghost-night {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; padding: 0 18px; border-radius: 10px;
+  font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  color: var(--color-night-ink); background: transparent; border: 1px solid var(--color-night-line);
+  transition: border-color 140ms var(--ease), color 140ms var(--ease);
+}
+.btn-ghost-night:hover { border-color: var(--color-night-mut); color: #fff; }
+
+.night-signage { color: var(--color-night-mut); }
+
+/* The guilloche rosette: fine engraved lines, the banknote's anti-copy device. */
+.guilloche { pointer-events: none; color: #a3adff; }
+.guilloche g { transform-origin: center; transform-box: fill-box; }
+.guilloche > g { opacity: 0; animation: engrave 1.8s var(--ease) forwards; }
+.guilloche > g:nth-of-type(2) { animation-delay: 250ms; }
+.guilloche > g:nth-of-type(3) { animation-delay: 500ms; }
+.guilloche .turn { animation: turn 240s linear infinite; }
+.guilloche .turn-rev { animation: turn 320s linear infinite reverse; }
+@keyframes engrave { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+/* A slip of paper resting on the night: tilted a hair, as if just placed. */
+.slip { transform: rotate(-1.6deg); box-shadow: 0 2px 4px rgba(4, 8, 40, 0.25), 0 40px 80px -30px rgba(4, 8, 40, 0.7); }
+@media (max-width: 1023px) { .slip { transform: none; } }
+
+/* What sits behind a gate: shown, but under the tint and out of reach. */
+.behind-glass { position: relative; }
+.behind-glass > .glass-preview {
+  pointer-events: none; user-select: none;
+  filter: blur(2.5px) saturate(0.7); opacity: 0.55;
+}
+.behind-glass > .glass-gate {
+  position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 48px;
+}
+@media (max-width: 639px) { .behind-glass > .glass-gate { padding-top: 16px; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sealed::after, .lamp-transit, .spin-slow { animation: none; }
+  .sealed::after, .lamp-transit, .spin-slow, .guilloche .turn, .guilloche .turn-rev { animation: none; }
+  .guilloche > g { animation: none; opacity: 1; }
 }

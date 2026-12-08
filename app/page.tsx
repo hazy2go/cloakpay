@@ -2,57 +2,85 @@ import Link from 'next/link';
 import { ArrowRight, Lock } from 'lucide-react';
 import { SiteFrame } from '@/components/SiteFrame';
 import { getRegistryFacts } from '@/lib/registry';
+import { shieldFee } from '@/lib/shieldFee';
+import { Guilloche } from '@/components/Guilloche';
 
 /** The network list is read from the SODAX API every ten minutes. */
 export const revalidate = 600;
 
 export default async function Home() {
-  const facts = await getRegistryFacts();
-  const networks = facts.destinations.map(d => d.name);
-  const count = networks.length || 12;
+  const [facts, fee] = await Promise.all([getRegistryFacts(), shieldFee().catch(() => null)]);
+  const count = facts.destinations.length || 12;
+  const feeUsdc = fee ? formatFee(fee.usdc) : null;
+  const solPrice = fee ? (Number(fee.usdcPerSol) / 1e6).toFixed(2) : null;
 
   return (
-    <SiteFrame>
-      {/* ── Hero: the request slip ─────────────────────────────────────── */}
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-        <div>
-          <h1 className="display" style={{ fontSize: 'clamp(2.6rem, 6.4vw, 4.4rem)' }}>
-            Get paid without publishing your wallet.
-          </h1>
-          <p className="lede mt-6">
-            Send one link. Your payer uses whatever they hold, on any of {count} networks. You receive exact USDC
-            in your private Cloak balance, and nothing on-chain connects the payment to you.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/create" className="btn-aqua">
-              Create a link <ArrowRight size={16} strokeWidth={2.4} />
-            </Link>
-            <a href="#how" className="btn-pearl">How it works</a>
+    <SiteFrame tone="night">
+      {/* ── Hero: the inside of the envelope ───────────────────────────── */}
+      <section className="night -mt-px">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-16 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:pb-24">
+          <div>
+            <span className="signage night-signage">Private payment links · USDC on Solana</span>
+            <h1 className="display mt-5" style={{ fontSize: 'clamp(2.7rem, 6.6vw, 4.9rem)' }}>
+              Get paid. Keep your wallet to yourself.
+            </h1>
+            <p className="mt-6 max-w-[34rem] text-[17px] leading-relaxed text-night-ink/85">
+              Send one link. Your payer pays with whatever they hold, on any of {count} networks. You get exact USDC in
+              your private Cloak balance, and nothing on-chain ties the payment to you.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Link href="/create" className="btn-paper">
+                Create a link <ArrowRight size={16} strokeWidth={2.4} />
+              </Link>
+              <a href="#how" className="btn-ghost-night">How it works</a>
+            </div>
           </div>
-          <p className="mt-6 flex items-center gap-2 text-[13px] text-ink-mut">
-            <Lock size={13} strokeWidth={2.4} /> No account, no custody, no fee from us.
-          </p>
+
+          <div className="relative lg:pl-6">
+            <Guilloche
+              id="g-hero"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-45"
+              size={980}
+            />
+            <div className="relative">
+              <Slip networks={count} />
+            </div>
+          </div>
         </div>
 
-        <Slip networks={count} />
+        <div className="relative border-t border-night-line/70">
+          <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-y-5 px-5 py-6 sm:px-6 md:grid-cols-4">
+            <Fact label="Networks" value={String(count)} />
+            <Fact label="Payable tokens" value={facts.tokens ? facts.tokens.toLocaleString() : '—'} />
+            <Fact label="CloakPay fee" value="0" />
+            <Fact label="Privacy fee now" value={feeUsdc ? `${feeUsdc} USDC` : '—'} />
+          </dl>
+        </div>
       </section>
 
-      {/* ── What the chain sees ────────────────────────────────────────── */}
-      <section className="border-y border-line bg-sheet">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
-          <h2 className="display max-w-xl" style={{ fontSize: 'clamp(1.8rem, 3.6vw, 2.5rem)' }}>
-            The payment is public. Who it paid is not.
-          </h2>
-          <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-ink-2">
-            Blockchains show everything. CloakPay decides what &ldquo;everything&rdquo; includes: each link pays a fresh
-            address that only you can tie to yourself, and that address moves the money into Cloak&apos;s shielded pool.
-          </p>
+      {/* ── The envelope, cut open ─────────────────────────────────────── */}
+      <section className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
+          <div>
+            <h2 className="display" style={{ fontSize: 'clamp(2rem, 4vw, 2.9rem)' }}>
+              The payment is public. Who it paid is not.
+            </h2>
+            <p className="mt-5 text-[16px] leading-relaxed text-ink-2">
+              Blockchains show everything, so CloakPay changes what &ldquo;everything&rdquo; is. Each link pays a fresh
+              address that only you can tie to yourself, and that address moves the money into Cloak&apos;s shielded
+              pool.
+            </p>
+            <p className="mt-5 text-[14px] leading-relaxed text-ink-mut">
+              One habit keeps it that way: withdraw a different amount at a different time. A 250 USDC deposit followed
+              by a 250 USDC withdrawal an hour later is easy to match.
+            </p>
+          </div>
 
-          <div className="mt-12 grid gap-px overflow-hidden rounded-[14px] border border-line bg-line md:grid-cols-2">
+          <div className="grid overflow-hidden rounded-[16px] border border-line shadow-[var(--shadow-2)] sm:grid-cols-2">
             <Ledger
-              title="Anyone can see"
+              title="Printed on the outside"
               items={[
-                'The payer’s transaction on their own network',
+                'The payer’s transaction, on their network',
                 'The amount, in USDC',
                 'A one-time Solana address receiving it',
                 'That address depositing into Cloak’s pool',
@@ -60,77 +88,145 @@ export default async function Home() {
             />
             <Ledger
               sealed
-              title="Only you can see"
+              title="Sealed inside"
               items={[
-                'That the one-time address belongs to you',
-                'Your wallet, and everything else it holds',
+                'That the one-time address is yours',
+                'Your wallet and everything it holds',
                 'Your private balance',
                 'Where the money goes next',
               ]}
             />
           </div>
-          <p className="mt-5 max-w-2xl text-[13px] leading-relaxed text-ink-mut">
-            One habit keeps it that way: withdraw a different amount, at a different time. A 250 USDC deposit followed by
-            a 250 USDC withdrawal an hour later is easy to match.
-          </p>
         </div>
       </section>
 
       {/* ── How it works: a real sequence ──────────────────────────────── */}
-      <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-6">
-        <h2 className="display" style={{ fontSize: 'clamp(1.8rem, 3.6vw, 2.5rem)' }}>How it works</h2>
-        <ol className="mt-10 grid gap-5 md:grid-cols-3">
-          <Step
-            n={1}
-            who="You"
-            title="Create a link"
-            body="Connect the Solana wallet you use with Cloak and sign one message. Set an amount and a note. Your browser makes a one-time address for the link; your wallet never leaves your device."
-          />
-          <Step
-            n={2}
-            who="Your payer"
-            title="Pays with what they hold"
-            body="They open the link, connect any supported wallet and sign one transaction. The SODAX API quotes the trade, and a solver delivers exactly your amount in USDC on Solana."
-          />
-          <Step
-            n={3}
-            who="You"
-            title="Shield it"
-            body="Open Your links and press Shield. The USDC moves into your private Cloak balance. The payer already covered the Solana gas at cost, so your wallet never touches the address."
-          />
-        </ol>
+      <section id="how" className="scroll-mt-20 border-y border-line bg-sheet">
+        <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
+          <h2 className="display" style={{ fontSize: 'clamp(2rem, 4vw, 2.9rem)' }}>How it works</h2>
+          <ol className="relative mt-14 grid gap-12 md:grid-cols-3 md:gap-8">
+            <span aria-hidden="true" className="absolute left-0 right-0 top-[15px] hidden border-t border-dashed border-line md:block" />
+            <Step
+              n={1}
+              who="You"
+              title="Create a link"
+              body="Connect the Solana wallet you use with Cloak and sign one message. Set an amount and a note. Your browser makes a one-time address for the link; your wallet never leaves your device."
+            />
+            <Step
+              n={2}
+              who="Your payer"
+              title="Pay with anything"
+              body="They open the link, connect any supported wallet and sign one transaction. The SODAX API quotes the trade, and a solver delivers your exact amount in USDC on Solana."
+            />
+            <Step
+              n={3}
+              who="You"
+              title="Shield it"
+              body="Open Your links and press Shield. The USDC moves into your private Cloak balance. The payer already covered the Solana gas, so your wallet never touches the address."
+            />
+          </ol>
+        </div>
+      </section>
+
+      {/* ── What it costs ──────────────────────────────────────────────── */}
+      <section className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
+          <div>
+            <h2 className="display" style={{ fontSize: 'clamp(2rem, 4vw, 2.9rem)' }}>What it costs</h2>
+            <p className="mt-5 text-[16px] leading-relaxed text-ink-2">
+              CloakPay takes nothing. The payer covers the Solana gas that shields the payment, at cost, so you receive
+              the full amount you asked for.
+            </p>
+          </div>
+          <div className="board">
+            <dl>
+              <CostRow who="Payer" label="Their own network’s gas" value="Set by their network" />
+              <CostRow
+                who="Payer"
+                label="Privacy fee"
+                value={feeUsdc ? `${feeUsdc} USDC right now` : 'Priced at checkout'}
+                note={
+                  fee
+                    ? `${(Number(fee.lamports) / 1e9).toFixed(4)} SOL of Solana gas and rent, at ${solPrice} USDC per SOL from the SODAX API. It moves with the SOL price.`
+                    : 'The Solana gas and rent that shield the payment, at the live SOL price.'
+                }
+              />
+              <CostRow who="You" label="Receiving and shielding" value="Free" />
+              <CostRow who="You" label="Withdrawing from Cloak" value="0.45 USDC + 0.30%" note="Cloak’s fee, when you move money out of your private balance." />
+              <CostRow who="Us" label="CloakPay" value="0" last />
+            </dl>
+          </div>
+        </div>
       </section>
 
       {/* ── Networks ───────────────────────────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="pane p-6 sm:p-8">
-          <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-            <div className="max-w-sm">
-              <span className="signage text-ink-mut">Your payer can pay from</span>
-              <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
-                {facts.tokens > 0 ? `${facts.tokens.toLocaleString()} tokens across ${count} networks` : `${count} networks`}, read live from
-                the SODAX API. They need gas on their own network, and nothing else: no Solana wallet, no SOL.
-              </p>
-            </div>
-            <ul className="flex max-w-xl flex-wrap gap-2 md:justify-end">
-              {networks.map(n => (
-                <li key={n} className="rounded-lg border border-line px-3 py-1.5 text-[13px] text-ink-2">{n}</li>
-              ))}
-            </ul>
-          </div>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <h2 className="display" style={{ fontSize: 'clamp(2rem, 4vw, 2.9rem)' }}>Pay from {count} networks</h2>
+          <p className="max-w-sm text-[14px] leading-relaxed text-ink-mut">
+            Read live from the SODAX API. Your payer needs gas on their own network and nothing else: no Solana wallet,
+            no SOL.
+          </p>
         </div>
+        <ul className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-line bg-line sm:grid-cols-3 lg:grid-cols-4">
+          {facts.destinations.map(d => (
+            <li key={d.key} className="flex items-baseline justify-between gap-3 bg-sheet px-5 py-4">
+              <span className="text-[15px] font-semibold text-ink">{d.name}</span>
+              <span className="tabular text-[12px] text-ink-mut" style={{ fontFamily: 'var(--font-mono)' }}>
+                {d.tokens} tokens
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <div className="mt-16 flex flex-col items-start justify-between gap-6 border-t border-line pt-12 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="display" style={{ fontSize: 'clamp(1.6rem, 3vw, 2.1rem)' }}>Your next invoice, without your address on it.</h2>
-            <p className="mt-2 text-[15px] text-ink-mut">From 2 USDC. Takes about a minute.</p>
+      {/* ── Close ──────────────────────────────────────────────────────── */}
+      <section className="mx-auto mt-24 max-w-6xl px-5 sm:px-6">
+        <div className="night flex flex-col items-start justify-between gap-8 rounded-[20px] px-7 py-12 sm:px-12 md:flex-row md:items-center">
+          <Guilloche id="g-close" className="absolute -right-32 top-1/2 -translate-y-1/2 opacity-40" size={520} />
+          <div className="relative">
+            <h2 className="display" style={{ fontSize: 'clamp(1.8rem, 3.6vw, 2.6rem)' }}>
+              Your next invoice, without your address on it.
+            </h2>
+            <p className="mt-3 text-[15px] text-night-mut">From 2 USDC. Takes about a minute.</p>
           </div>
-          <Link href="/create" className="btn-aqua shrink-0">
+          <Link href="/create" className="btn-paper relative shrink-0">
             Create a link <ArrowRight size={16} strokeWidth={2.4} />
           </Link>
         </div>
       </section>
     </SiteFrame>
+  );
+}
+
+function formatFee(units: bigint): string {
+  const v = Number(units) / 1e6;
+  return v < 0.01 ? '<0.01' : v.toFixed(2);
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="signage night-signage">{label}</dt>
+      <dd className="m-0 mt-1.5 text-[22px] font-extrabold tracking-[-0.02em] text-white tabular" style={{ fontFamily: 'var(--font-display)', fontStretch: '112%' }}>
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function CostRow({ who, label, value, note, last = false }: { who: string; label: string; value: string; note?: string; last?: boolean }) {
+  return (
+    <div className={`grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-1 px-6 py-4 sm:grid-cols-[5rem_1fr_auto] ${last ? '' : 'border-b border-line-2'}`}>
+      <dt className="signage pt-0.5 text-ink-mut">{who}</dt>
+      <dd className="m-0">
+        <span className="text-[15px] font-medium text-ink">{label}</span>
+        {note && <span className="mt-1 block text-[13px] leading-relaxed text-ink-mut">{note}</span>}
+      </dd>
+      <dd className="col-start-2 m-0 text-[15px] font-semibold text-ink tabular sm:col-start-3 sm:text-right" style={{ fontFamily: 'var(--font-mono)', fontSize: 13.5 }}>
+        {value}
+      </dd>
+    </div>
   );
 }
 
@@ -140,7 +236,7 @@ export default async function Home() {
  */
 function Slip({ networks }: { networks: number }) {
   return (
-    <div className="board" role="img" aria-label="Example payment request: 250 USDC for a logo design, payable from any network, recipient private">
+    <div className="board slip" role="img" aria-label="Example payment request: 250 USDC for a logo design, payable from any network, recipient private">
       <div className="board-rail">
         <span className="rail-label">Payment request</span>
         <span className="ml-auto font-mono text-[12px] text-ink-dim" style={{ fontFamily: 'var(--font-mono)' }}>
@@ -186,14 +282,19 @@ function SlipRow({ label, children, last = false }: { label: string; children: R
 
 function Ledger({ title, items, sealed = false }: { title: string; items: string[]; sealed?: boolean }) {
   return (
-    <div className="bg-sheet">
-      <div className={`flex items-center gap-2 px-6 py-4 sm:px-8 ${sealed ? 'tint' : 'border-b border-line-2'}`}>
-        {sealed && <Lock size={13} strokeWidth={2.6} className="text-aqua" />}
-        <span className={`signage ${sealed ? 'text-aqua' : 'text-ink-mut'}`}>{title}</span>
+    <div className={sealed ? 'night' : 'bg-sheet'}>
+      <div className={`flex items-center gap-2 px-6 py-4 sm:px-7 ${sealed ? 'border-b border-night-line' : 'border-b border-line-2'}`}>
+        {sealed && <Lock size={13} strokeWidth={2.6} className="text-night-mut" />}
+        <span className={`signage ${sealed ? 'night-signage' : 'text-ink-mut'}`}>{title}</span>
       </div>
-      <ul className="px-6 py-3 sm:px-8">
+      <ul className="px-6 py-2 sm:px-7">
         {items.map(i => (
-          <li key={i} className="border-b border-line-2 py-3 text-[15px] text-ink-2 last:border-0">{i}</li>
+          <li
+            key={i}
+            className={`border-b py-3.5 text-[15px] last:border-0 ${sealed ? 'border-night-line/60 text-night-ink' : 'border-line-2 text-ink-2'}`}
+          >
+            {i}
+          </li>
         ))}
       </ul>
     </div>
@@ -202,13 +303,13 @@ function Ledger({ title, items, sealed = false }: { title: string; items: string
 
 function Step({ n, who, title, body }: { n: number; who: string; title: string; body: string }) {
   return (
-    <li className="pane p-6">
+    <li className="relative">
       <div className="flex items-center gap-3">
-        <span className="step-no">{n}</span>
-        <span className="signage text-ink-mut">{who}</span>
+        <span className="step-no relative" style={{ width: 31, height: 31, fontSize: 12, color: '#fff', background: 'var(--color-ink)', borderColor: 'var(--color-ink)' }}>{n}</span>
+        <span className="signage bg-sheet pr-2 text-ink-mut">{who}</span>
       </div>
-      <h3 className="mt-5 text-[19px] font-semibold tracking-[-0.015em] text-ink" style={{ fontFamily: 'var(--font-display)' }}>{title}</h3>
-      <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{body}</p>
+      <h3 className="mt-6 text-[22px] font-extrabold tracking-[-0.02em] text-ink" style={{ fontFamily: 'var(--font-display)', fontStretch: '108%' }}>{title}</h3>
+      <p className="mt-2.5 text-[15px] leading-relaxed text-ink-2">{body}</p>
     </li>
   );
 }

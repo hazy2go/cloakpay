@@ -6,16 +6,38 @@ import { ArrowRight, RefreshCw, ShieldCheck } from 'lucide-react';
 import { SiteFrame } from '@/components/SiteFrame';
 import { Board, Lamp, type BoardStatus } from '@/components/Board';
 import { ReceiverGate } from '@/components/ReceiverSession';
+import { DashboardPreview } from '@/components/GatePreview';
 import { loadIssued } from '@/lib/cloakKeys';
 import { privateBalance, scanReceivers, shieldReceiver, type ReceiverRow } from '@/lib/receiver';
 import { formatUnits } from '@/lib/pay';
+import { DEMO_ADDRESSES, SHOWCASE_SPEND_KEY, showcaseLinks } from '@/lib/showcase';
+
+/** Showcase rows: sample links in every state, plus any made this session. */
+function demoRows(): ReceiverRow[] {
+  const made = showcaseLinks().map((l, i) => ({
+    index: 10 + i,
+    address: DEMO_ADDRESSES[(i + 3) % DEMO_ADDRESSES.length],
+    usdc: 0n,
+    hasHistory: false,
+    state: 'waiting' as const,
+    link: { index: 10 + i, linkId: 'demo', amount: l.amount, memo: l.memo, createdAt: l.createdAt },
+  }));
+  return [
+    ...made,
+    { index: 2, address: DEMO_ADDRESSES[0], usdc: 250_220_000n, hasHistory: true, state: 'paid', link: { index: 2, linkId: 'demo', amount: '250', memo: 'Logo design, final files', createdAt: 0 } },
+    { index: 1, address: DEMO_ADDRESSES[1], usdc: 0n, hasHistory: true, state: 'private', link: { index: 1, linkId: 'demo', amount: '1200', memo: 'Brand retainer, December', createdAt: 0 } },
+    { index: 0, address: DEMO_ADDRESSES[2], usdc: 0n, hasHistory: true, state: 'private', link: { index: 0, linkId: 'demo', amount: '640', memo: 'Website copy', createdAt: 0 } },
+  ];
+}
+
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 export default function DashboardPage() {
   return (
     <SiteFrame>
       <section className="relative">
         <div className="mx-auto max-w-2xl px-5 py-10 sm:px-6 sm:py-16">
-          <ReceiverGate>{s => <Dashboard spendKey={s.spendKey} />}</ReceiverGate>
+          <ReceiverGate preview={<DashboardPreview />}>{s => <Dashboard spendKey={s.spendKey} />}</ReceiverGate>
         </div>
       </section>
     </SiteFrame>
@@ -39,6 +61,7 @@ const LAMP: Record<ReceiverRow['state'] | 'shielding', BoardStatus> = {
 };
 
 function Dashboard({ spendKey }: { spendKey: Uint8Array }) {
+  const demo = spendKey === SHOWCASE_SPEND_KEY;
   const [rows, setRows] = useState<ReceiverRow[] | null>(null);
   const [scanning, setScanning] = useState(false);
   const [balance, setBalance] = useState<Record<string, string> | null>(null);
@@ -49,22 +72,32 @@ function Dashboard({ spendKey }: { spendKey: Uint8Array }) {
 
   const rescan = useCallback(async () => {
     setScanning(true);
+    if (demo) {
+      await sleep(700);
+      setRows(prev => prev ?? demoRows());
+      setScanning(false);
+      return;
+    }
     try {
       const issued = await loadIssued(spendKey);
       await scanReceivers(spendKey, issued, setRows);
     } finally {
       setScanning(false);
     }
-  }, [spendKey]);
+  }, [spendKey, demo]);
 
   const refreshBalance = useCallback(async () => {
     setBalanceError(null);
+    if (demo) {
+      setBalance(b => b ?? { USDC: '1840.00' });
+      return;
+    }
     try {
       setBalance(await privateBalance(spendKey));
     } catch (e) {
       setBalanceError(e instanceof Error ? e.message : 'could not read the private balance');
     }
-  }, [spendKey]);
+  }, [spendKey, demo]);
 
   useEffect(() => {
     void rescan();
@@ -75,9 +108,29 @@ function Dashboard({ spendKey }: { spendKey: Uint8Array }) {
     setShielding(index);
     setError(null);
     setLog([]);
+    if (demo) {
+      const row = rows?.find(r => r.index === index);
+      const fee = 220_000n;
+      for (const line of [
+        `Shielding fee 0.22 USDC (0.0037 SOL at the SODAX API's SOL price)`,
+        'Proving the deposit in your browser…',
+        'Gas station: funding 4 account(s), fee paid from the payment',
+        'Deposit sent to the Cloak relay',
+        'Confirmed',
+      ]) {
+        await sleep(900);
+        setLog(l => [...l, line]);
+      }
+      const amount = (row?.usdc ?? 0n) - fee;
+      setLog(l => [...l, `Shielded ${fmtAmount(formatUnits(amount, 6))} USDC · 5vGq2hXw9Lr…`]);
+      setRows(rs => (rs ?? []).map(r => (r.index === index ? { ...r, usdc: 0n, state: 'private' } : r)));
+      setBalance(b => ({ USDC: (Number(b?.USDC ?? 0) + Number(amount) / 1e6).toFixed(2) }));
+      setShielding(null);
+      return;
+    }
     try {
       const out = await shieldReceiver(spendKey, index, line => setLog(l => [...l.slice(-30), line]));
-      setLog(l => [...l, `Shielded ${formatUnits(out.amount, 6)} USDC · ${out.signature.slice(0, 12)}…`]);
+      setLog(l => [...l, `Shielded ${fmtAmount(formatUnits(out.amount, 6))} USDC · ${out.signature.slice(0, 12)}…`]);
       await Promise.all([rescan(), refreshBalance()]);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'shielding failed');
@@ -111,12 +164,12 @@ function Dashboard({ spendKey }: { spendKey: Uint8Array }) {
               className="tabular mt-1 text-ink"
               style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '2.5rem', letterSpacing: '-0.04em' }}
             >
-              {balance ? (balance.USDC ?? '0') : '—'}{' '}
+              {balance ? fmtAmount(balance.USDC ?? '0', 2) : '—'}{' '}
               <span className="text-sm font-semibold text-ink-2">USDC</span>
             </div>
             {balanceError && <div className="mt-1 text-xs text-sun-deep">{balanceError}</div>}
           </div>
-          <div className="flex items-center gap-2 text-xs text-ink-mut">
+          <div className="text-xs text-ink-mut">
             Send or withdraw in the <a href="https://cloak.ag" target="_blank" rel="noreferrer" className="font-medium text-ink-2 underline underline-offset-2">Cloak app</a>. It opens this same account.
           </div>
         </div>
@@ -145,7 +198,7 @@ function Dashboard({ spendKey }: { spendKey: Uint8Array }) {
               <Lamp status={LAMP[st]} />
               <span className="min-w-0">
                 <span className="block text-[15px] font-semibold text-ink">
-                  {r.link ? `${r.link.amount} USDC` : `Address #${r.index}`}
+                  {r.link ? `${fmtAmount(r.link.amount)} USDC` : `Address #${r.index}`}
                   {r.link?.memo ? <span className="font-normal text-ink-2"> · {r.link.memo}</span> : null}
                 </span>
                 <span className="mt-0.5 block text-[12px] text-ink-mut" style={{ fontFamily: 'var(--font-mono)' }}>
@@ -193,4 +246,11 @@ function Dashboard({ spendKey }: { spendKey: Uint8Array }) {
       </p>
     </div>
   );
+}
+
+/** "1200" → "1,200"; keeps up to six decimals, or exactly `fixed` when given. */
+function fmtAmount(v: string, fixed?: number): string {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return v;
+  return n.toLocaleString('en-US', fixed !== undefined ? { minimumFractionDigits: fixed, maximumFractionDigits: fixed } : { maximumFractionDigits: 6 });
 }
