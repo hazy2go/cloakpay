@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Reveal } from '@/components/Reveal';
 import {
   useXAccount,
@@ -21,6 +21,7 @@ import {
 import {
   executePayment,
   fetchPaymentQuote,
+  fetchRoutableChains,
   fetchTokens,
   needsApproval,
   parseUnits,
@@ -60,14 +61,36 @@ function CheckoutInner({ link }: { link: CheckoutLink }) {
   const [srcChainType, setSrcChainType] = useState<SodaxChainType>('EVM');
   const [srcChainKey, setSrcChainKey] = useState<SpokeChainKey>(ChainKeys.BASE_MAINNET as SpokeChainKey);
 
+  // Token count per chain from GET /tokens. Until it loads (or if it fails), every wired chain shows;
+  // once loaded, chains the API lists with no tokens are hidden, and families left empty with them.
+  const [routable, setRoutable] = useState<Record<string, number> | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetchRoutableChains()
+      .then(r => { if (!cancelled) setRoutable(r); })
+      .catch(e => console.warn('routable chains load failed', e));
+    return () => { cancelled = true; };
+  }, []);
+  const routableChains = useCallback(
+    (t: SodaxChainType) => chainsForFamily(t).filter(c => !routable || (routable[c.key] ?? 0) > 0),
+    [routable],
+  );
+  const families = useMemo(() => CHAIN_FAMILIES.filter(f => routableChains(f.type).length > 0), [routableChains]);
+
   function pickFamily(t: SodaxChainType) {
     setSrcChainType(t);
-    const list = chainsForFamily(t);
+    const list = routableChains(t);
     if (list.length) setSrcChainKey(list[0].key);
   }
 
   const account = useXAccount({ xChainType: srcChainType });
-  const connectors = useXConnectors({ xChainType: srcChainType });
+  const rawConnectors = useXConnectors({ xChainType: srcChainType });
+  // The Sui kit can register the same wallet twice (Slush); a duplicate key leaves an orphan button
+  // behind when switching families, so keep the first of each id.
+  const connectors = useMemo(
+    () => rawConnectors.filter((c, i, all) => all.findIndex(o => o.id === c.id) === i),
+    [rawConnectors],
+  );
   const { mutateAsync: connect } = useXConnect();
   const walletProvider = useWalletProvider({ xChainId: srcChainKey });
   const { isWrongChain, handleSwitchChain } = useEvmSwitchChain({
@@ -97,7 +120,9 @@ function CheckoutInner({ link }: { link: CheckoutLink }) {
         const sopts = await fetchTokens(srcChainKey);
         if (cancelled) return;
         setSrcTokens(sopts);
-        setSrcToken(sopts.find(o => ['USDC', 'USDT', 'bnUSD'].includes(o.symbol)) ?? sopts[0] ?? null);
+        // USDC first: on some chains (Stacks, Injective) bnUSD is listed but has no route to Solana USDC.
+        const preferred = ['USDC', 'USDT', 'bnUSD'].map(s => sopts.find(o => o.symbol === s)).find(Boolean);
+        setSrcToken(preferred ?? sopts[0] ?? null);
       } catch (e) {
         console.error('token load failed', e);
       } finally {
@@ -170,7 +195,7 @@ function CheckoutInner({ link }: { link: CheckoutLink }) {
       : null;
 
   const isStale = quote ? Date.now() - quote.fetchedAt > QUOTE_TTL_MS : false;
-  const srcChainList = useMemo(() => chainsForFamily(srcChainType), [srcChainType]);
+  const srcChainList = useMemo(() => routableChains(srcChainType), [routableChains, srcChainType]);
 
   async function handlePay() {
     setError(null);
@@ -189,6 +214,7 @@ function CheckoutInner({ link }: { link: CheckoutLink }) {
         inputToken: srcToken.address,
         quote,
         walletProvider,
+        srcPublicKey: account.publicKey,
         onProgress: setPay,
       });
       setPay(result.state);
@@ -234,7 +260,7 @@ function CheckoutInner({ link }: { link: CheckoutLink }) {
       <div>
         <SectionLabel n="1" label="Choose your wallet" />
         <div className="mt-3 flex flex-wrap gap-2">
-          {CHAIN_FAMILIES.map(f => {
+          {families.map(f => {
             const active = f.type === srcChainType;
             return (
               <button
