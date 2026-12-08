@@ -14,7 +14,7 @@
  * Deliberately NOT `deriveBridgeReceiver`: since @cloak.dev/sdk 0.2.23 Cloak
  * screens its bridge receivers and refuses (or burns) money that its own bridge
  * did not deliver, and those indices are shared with the receiver's cloak.ag
- * deposits. See SPEC.md §4.
+ * deposits.
  *
  * R_i is deterministic, so a cleared browser loses nothing: rescan 0..N.
  */

@@ -23,7 +23,7 @@ import {
  * The gas station: SOL for shielding a paid receiving address, paid back in USDC.
  *
  * A receiving address R holds USDC and no SOL, and Cloak's paymaster only funds
- * addresses its own bridge delivered to (SPEC.md §4). The receiver's main wallet
+ * addresses its own bridge delivered to. The receiver's main wallet
  * must never fund R, or the chain would link the two. So one shared CloakPay
  * wallet funds it: on-chain that reads "a CloakPay user", not who.
  *

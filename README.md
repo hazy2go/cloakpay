@@ -1,6 +1,6 @@
 # CloakPay
 
-**Private payment links over the SODAX API and Cloak.** Send one link. Your payer pays with whatever they hold, on any of 22 networks. You get exact USDC in your private [Cloak](https://cloak.ag) balance, and nothing on-chain ties the payment to your wallet.
+**Private payment links over the SODAX API and Cloak.** Send one link. Your payer pays with whatever they hold, on any network the SODAX API routes. You get exact USDC in your private [Cloak](https://cloak.ag) balance, and nothing on-chain ties the payment to your wallet.
 
 **Live:** [cloakpay-mu.vercel.app](https://cloakpay-mu.vercel.app) · **Try the whole flow without a wallet:** [cloakpay-mu.vercel.app/?showcase=1](https://cloakpay-mu.vercel.app/?showcase=1)
 
@@ -18,7 +18,7 @@
 - [Built on the SODAX HTTP API](#built-on-the-sodax-http-api)
   - [1. A keyed, locked-down proxy](#1-a-keyed-locked-down-proxy)
   - [2. Pricing backwards with `exact_input`](#2-pricing-backwards-with-exact_input)
-  - [3. One signing seam for 22 networks](#3-one-signing-seam-for-22-networks)
+  - [3. One signing seam for every network](#3-one-signing-seam-for-every-network)
   - [4. Settlement the browser can't fake](#4-settlement-the-browser-cant-fake)
   - [5. Pricing SOL with the same API](#5-pricing-sol-with-the-same-api)
 - [The privacy side: Cloak](#the-privacy-side-cloak)
@@ -165,7 +165,7 @@ for (let probe = 0; probe < MAX_PROBES; probe++) {
 
 ![Checkout: network picker, token, live quote with privacy fee](docs/images/checkout.png)
 
-### 3. One signing seam for 22 networks
+### 3. One signing seam for every network
 
 The API returns an unsigned transaction in each network's own shape. `signAndBroadcast(family, provider, tx)` in `lib/pay.ts` hands it to the wallet kit's provider for that family and returns the hash in the format `/submit-tx` expects:
 
@@ -241,7 +241,7 @@ The server stores `{amount, memo, R_i}` and nothing else. The list of indices th
 
 ![Your links: private balance, paid links, shielding log](docs/images/dashboard.png)
 
-**Why not Cloak's bridge receiver?** The original plan used Cloak's `deriveBridgeReceiver`. `@cloak.dev/sdk` 0.2.23–0.2.25 now screens bridge receivers: the paymaster refuses funds that Cloak's own bridge didn't deliver (`receiver_unscreened_funds`). A SODAX fill isn't a Cloak bridge delivery, so CloakPay uses its own HMAC-derived addresses and a gas station instead. [`SPEC.md`](SPEC.md) has the full audit.
+**Why not Cloak's bridge receiver?** The original plan used Cloak's `deriveBridgeReceiver`. `@cloak.dev/sdk` 0.2.23–0.2.25 now screens bridge receivers: the paymaster refuses funds that Cloak's own bridge didn't deliver (`receiver_unscreened_funds`). A SODAX fill isn't a Cloak bridge delivery, so CloakPay uses its own HMAC-derived addresses and a gas station instead.
 
 ---
 
@@ -367,7 +367,6 @@ Tron and Monad are wired and appear automatically once the API lists tokens for 
 | `app/api/gas/route.ts` | The gas station: one co-signed fund-and-repay transaction |
 | `lib/showcase.ts`, `app/p/[id]/DemoCheckout.tsx` | Showcase mode |
 | `components/Guilloche.tsx`, `app/globals.css`, `DESIGN.md` | The design system |
-| `SPEC.md` | The audited build spec and Cloak SDK notes |
 
 ---
 
@@ -402,13 +401,12 @@ node scripts/readme-shots.mjs https://cloakpay-mu.vercel.app docs/images
 Built December 7–8, 2026. Live on mainnet.
 
 - [x] Payment links, checkout, settlement over the SODAX API
-- [x] 22 payer networks
+- [x] Every payer network the SODAX API lists (see [Networks](#networks))
 - [x] Receiver account, one-time addresses, on-chain rescan
 - [x] Shielding with the payer-funded gas station
 - [x] Showcase mode
 - [ ] **Mainnet spike (~$5):** pay a fresh link from Base USDC, then shield it. Confirms the fill lands at a brand-new address and that Cloak's relay accepts it as an ordinary depositor.
 - [ ] One small live payment per new network family (Injective, Stacks, XRP Ledger and NEAR first)
-- [ ] Cloak's sign-off on the receiving-address approach before a public launch
 
 One habit keeps a receiver private after shielding: **withdraw a different amount at a different time.** A 250 USDC deposit followed by a 250 USDC withdrawal an hour later is easy to match.
 
@@ -417,3 +415,7 @@ One habit keeps a receiver private after shielding: **withdraw a different amoun
 ## Stack
 
 Next.js 16 · React 19 · Tailwind CSS 4 · **SODAX Swaps HTTP API** · `@sodax/wallet-sdk-react` + `@sodax/types` 2.4.0 · `@cloak.dev/sdk` 0.2.25 · `@solana/web3.js` · Neon Postgres · Vercel
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
